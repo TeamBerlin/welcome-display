@@ -96,7 +96,7 @@
       display: flex;
       flex-direction: column;
       padding: 26px 32px 24px;
-      gap: 18px;
+      gap: 16px;
       max-width: 1080px;
       width: 100%;
       margin: 0 auto;
@@ -188,7 +188,7 @@
       color: var(--text-muted);
     }
 
-    /* 2. Besucher-Bühne */
+    /* 2. Besucher-Bühne (Nur heutige Termine) */
     .agenda-section {
       flex: 1;
       display: flex;
@@ -211,14 +211,12 @@
       align-items: center;
     }
 
-    /* Hero-Container für 1 oder mehrere Begrüßungskarten im 2-Stunden-Fenster */
     #hero-container {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    /* Hero-Karte (Aktueller / Nächster Termin innerhalb der nächsten 2 Stunden) */
     .hero-card {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
@@ -240,25 +238,11 @@
       gap: 11px;
       border-radius: 18px;
     }
-    .hero-card.multi .hero-guest {
-      font-size: 28px;
-    }
-    .hero-card.multi .hero-topic {
-      font-size: 17px;
-      margin-top: 2px;
-    }
-    .hero-card.multi .cat-icon-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-    }
-    .hero-card.multi .hero-time {
-      font-size: 23px;
-    }
-    .hero-card.multi .hero-footer {
-      padding-top: 9px;
-      font-size: 15px;
-    }
+    .hero-card.multi .hero-guest { font-size: 28px; }
+    .hero-card.multi .hero-topic { font-size: 17px; margin-top: 2px; }
+    .hero-card.multi .cat-icon-box { width: 56px; height: 56px; border-radius: 14px; }
+    .hero-card.multi .hero-time { font-size: 23px; }
+    .hero-card.multi .hero-footer { padding-top: 9px; font-size: 15px; }
 
     .hero-top {
       display: flex;
@@ -359,7 +343,7 @@
     }
     .hero-footer strong { color: var(--text-main); font-weight: 600; }
 
-    /* Spätere Termine (> 2 Stunden entfernt) */
+    /* Spätere Termine heute (> 2 Stunden entfernt) */
     .upcoming-list {
       display: flex;
       flex-direction: column;
@@ -432,7 +416,7 @@
       border-top: 1px solid var(--border-subtle);
     }
 
-    /* Vergangene Termine (kleiner & dezent im Hintergrund) */
+    /* Vergangene Termine heute */
     .past-section {
       margin-top: 4px;
       display: flex;
@@ -460,7 +444,7 @@
     .past-left { display: flex; align-items: center; gap: 10px; }
     .past-check { color: #16A34A; font-weight: 700; }
 
-    /* Empty / Feierabend State */
+    /* Empty / Keine Termine heute */
     .empty-card {
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
@@ -476,6 +460,111 @@
     .empty-card h2 { font-size: 23px; margin-bottom: 6px; }
     .empty-card p { color: var(--text-muted); font-size: 16px; }
 
+    /* Ausklappbare Vorschau für kommende Tage (unten nach oben aufklappbar) */
+    .future-drawer-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+    }
+    .future-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    body.evening-mode .future-toggle-btn {
+      background: rgba(30, 30, 30, 0.95);
+    }
+    .future-toggle-btn:active { transform: scale(0.97); }
+    .future-toggle-btn .arrow-icon {
+      display: inline-flex;
+      transition: transform 0.3s ease;
+      color: var(--brand-50);
+    }
+    .future-drawer-wrap.open .future-toggle-btn .arrow-icon {
+      transform: rotate(180deg);
+    }
+
+    .future-drawer-panel {
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, margin-top 0.3s ease;
+    }
+    .future-drawer-wrap.open .future-drawer-panel {
+      max-height: 360px;
+      opacity: 1;
+      margin-top: 10px;
+      overflow-y: auto;
+    }
+    .future-drawer-panel::-webkit-scrollbar { width: 0; }
+
+    .future-drawer-inner {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 18px 22px;
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--brand-50);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    body.evening-mode .future-drawer-inner {
+      background: rgba(28, 28, 28, 0.97);
+      box-shadow: 0 -12px 34px rgba(0, 0, 0, 0.45);
+    }
+    .future-day-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-50);
+      background: rgba(255, 59, 0, 0.09);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .future-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--graphite-10);
+      border: 1px solid var(--border-subtle);
+    }
+    .future-row-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .future-row-title {
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .future-row-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
     /* 3. Moderner News- & Video-Bereich */
     .news-box {
       background: rgba(255, 255, 255, 0.95);
@@ -490,14 +579,14 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      min-height: 124px;
+      min-height: 120px;
     }
     body.evening-mode .news-box {
       background: rgba(30, 30, 30, 0.94);
     }
     .news-media {
       width: 148px;
-      height: 92px;
+      height: 88px;
       border-radius: 14px;
       background: linear-gradient(135deg, #1F1F1F 0%, #3A3A3A 100%);
       display: flex;
@@ -647,7 +736,6 @@
         </linearGradient>
       </defs>
 
-      <!-- Horizontale Netz-Ellipse & Strommast links -->
       <ellipse cx="430" cy="395" rx="370" ry="42" stroke="#9CA3AF" stroke-width="1.4" stroke-opacity="0.55"/>
       <g stroke="#9CA3AF" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round">
         <path d="M135 390 L152 255 L169 390"/>
@@ -656,28 +744,20 @@
         <path d="M126 282 L149 266 M178 282 L155 266"/>
       </g>
 
-      <!-- Großer Vitoorange Systemkreis -->
       <circle cx="515" cy="315" r="235" stroke="url(#vitoRing)" stroke-width="2.6"/>
-
-      <!-- Bodenschatten unter dem Systemhaus -->
       <ellipse cx="485" cy="435" rx="185" ry="26" fill="url(#houseShadow)"/>
 
-      <!-- 3D Systemhaus: Rückwand & Bodenplatte -->
       <polygon points="415,275 510,195 605,275 605,420 415,420" fill="url(#wallBack)"/>
       <polygon points="415,420 535,436 705,408 605,392" fill="#4B5563" fill-opacity="0.22"/>
-
-      <!-- 3D Systemhaus: Rechte Seitenwand & Dachfläche -->
       <polygon points="605,275 705,260 705,408 605,420" fill="url(#wallSide)"/>
       <polygon points="510,195 612,184 705,260 605,275" fill="url(#roofGrad)"/>
 
-      <!-- Solar / PV-Module auf der 3D-Dachfläche -->
       <g transform="translate(534, 198)">
         <polygon points="0,0 74,-8 134,42 60,51" fill="#374151" fill-opacity="0.68" stroke="#1F2937" stroke-width="1.2"/>
         <line x1="37" y1="-4" x2="97" y2="46" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
         <line x1="30" y1="25" x2="104" y2="17" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
       </g>
 
-      <!-- Inneneinheiten im 3D-Haus (Vitocharge VX3, Vitocal Inneneinheit, Wandgerät) -->
       <g>
         <polygon points="434,295 462,298 462,388 434,385" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
         <polygon points="462,298 472,295 472,385 462,388" fill="#E5E7EB"/>
@@ -696,14 +776,11 @@
         <polygon points="534,284 568,288 580,285 546,281" fill="#4B5563"/>
       </g>
 
-      <!-- Feine System-Verbindungsleitungen im Inneren -->
       <path d="M448 295 V276 H551 V284 M496 290 V276" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.75" stroke-dasharray="3 3"/>
 
-      <!-- Vitoorange 3D-Schnittkante (Frontrahmen des Systemhauses) -->
       <polyline points="415,420 415,275 510,195 605,275 605,420 415,420"
                 stroke="#FF3B00" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
 
-      <!-- 3D Wärmepumpen-Außeneinheit rechts vor der Hauswand (Vitocal 250-A) -->
       <g>
         <polygon points="615,428 666,435 692,424 645,418" fill="#1A1A1A" fill-opacity="0.22"/>
         <polygon points="622,326 664,332 664,432 622,426" fill="#2D3136"/>
@@ -721,13 +798,11 @@
         <line x1="640" y1="335" x2="646" y2="336" stroke="#FF3B00" stroke-width="2"/>
       </g>
 
-      <!-- Wallbox rechts an der Seitenwand -->
       <g>
         <ellipse cx="702" cy="358" rx="7" ry="12" fill="#1F2937"/>
         <circle cx="702" cy="355" r="3" stroke="#FF3B00" stroke-width="1.2"/>
       </g>
 
-      <!-- Vitoorange System-Badges auf dem Kreis -->
       <g transform="translate(362, 118)">
         <rect width="38" height="38" rx="9" fill="#FF3B00"/>
         <path d="M11 20 L19 13 L27 20 V27 H11 Z" fill="#FFFFFF"/>
@@ -777,7 +852,7 @@
       </div>
     </header>
 
-    <!-- 2. Besucher-Bühne -->
+    <!-- 2. Besucher-Bühne (Nur heutige Termine) -->
     <main class="agenda-section">
       <div class="section-label">
         <span>Heutige Termine & Besucher</span>
@@ -788,6 +863,21 @@
       <div class="upcoming-list" id="upcoming-container"></div>
       <div class="past-section" id="past-container"></div>
     </main>
+
+    <!-- Ausklappbare Vorschau für kommende Tage (nach oben aufklappbar) -->
+    <div class="future-drawer-wrap" id="future-drawer-wrap" style="display:none;">
+      <button class="future-toggle-btn" onclick="toggleFutureDrawer()" type="button">
+        <span class="arrow-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+        </span>
+        <span id="future-toggle-label">Kommende Tage anzeigen</span>
+      </button>
+      <div class="future-drawer-panel" id="future-drawer-panel">
+        <div class="future-drawer-inner" id="future-drawer-list"></div>
+      </div>
+    </div>
 
     <!-- 3. News- & Video-Bereich -->
     <section class="news-box" onclick="openNewsModal()">
@@ -833,13 +923,28 @@
     // SharePoint-Zeitzonen-Korrektur (US Pacific -> Berliner Ortszeit)
     const SHAREPOINT_HOUR_OFFSET = -5;
 
-    // Begrüßungsfenster: Alle Termine ab 60 Min. nach Start bis 120 Min. (2 Stunden) vor Start werden oben angezeigt
+    // Begrüßungsfenster heute: Alle Termine von 60 Min. nach Start bis 120 Min. vor Start oben als große Karten zeigen
     const WELCOME_WINDOW_MINUTES = 120;
 
     let internetTimeOffsetMs = 0;
     let appointments = [];
     let weatherData = null;
     let currentNewsIdx = 0;
+    let drawerAutoCloseTimer = null;
+
+    function toggleFutureDrawer(forceState) {
+      const wrap = document.getElementById("future-drawer-wrap");
+      const isOpen = typeof forceState === "boolean" ? forceState : !wrap.classList.contains("open");
+      wrap.classList.toggle("open", isOpen);
+
+      if (drawerAutoCloseTimer) clearTimeout(drawerAutoCloseTimer);
+      if (isOpen) {
+        // Nach 30 Sekunden automatisch wieder einklappen, damit das Display sauber bleibt
+        drawerAutoCloseTimer = setTimeout(() => {
+          wrap.classList.remove("open");
+        }, 30000);
+      }
+    }
 
     async function syncInternetTime() {
       try {
@@ -903,11 +1008,9 @@
       }
     ];
 
-    // Alle 10 SharePoint-Kategorien + Viessmann Wortmarke in Vitoorange als Standard-Fallback
     function getCategoryStyle(catRaw) {
       const c = (catRaw || "").trim().toLowerCase();
 
-      // 1. Wärmepumpe
       if (c.includes("wärmepumpe") || c.includes("heatpump")) {
         return {
           bg: "rgba(2, 132, 199, 0.14)",
@@ -915,8 +1018,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="10" cy="12" r="4"/><path d="M10 8v8M6 12h8M17 8v8"/></svg>`
         };
       }
-
-      // 2. Öl
       if (c === "öl" || c.includes("oil") || c.startsWith("öl")) {
         return {
           bg: "rgba(180, 83, 9, 0.14)",
@@ -924,8 +1025,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M9.5 14.5a3 3 0 0 0 3 3"/></svg>`
         };
       }
-
-      // 3. Lüftung
       if (c.includes("lüftung") || c.includes("air")) {
         return {
           bg: "rgba(13, 148, 136, 0.14)",
@@ -933,8 +1032,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`
         };
       }
-
-      // 4. E-Speicher
       if (c.includes("speicher") || c.includes("storage")) {
         return {
           bg: "rgba(124, 58, 237, 0.14)",
@@ -942,8 +1039,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><line x1="10" y1="2" x2="14" y2="2"/><path d="M12 9l-2 4h4l-2 4"/></svg>`
         };
       }
-
-      // 5. Gas
       if (c.includes("gas")) {
         return {
           bg: "rgba(5, 150, 105, 0.14)",
@@ -951,8 +1046,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3.5-2.5-5.5-2.5-8.5-1 1.5-2 2-2.5 1.5C14 3.5 13 2.5 12 2z"/></svg>`
         };
       }
-
-      // 6. Solar
       if (c.includes("solar")) {
         return {
           bg: "rgba(217, 119, 6, 0.14)",
@@ -960,8 +1053,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
         };
       }
-
-      // 7. Biomasse
       if (c.includes("biomasse") || c.includes("biomass")) {
         return {
           bg: "rgba(21, 128, 61, 0.14)",
@@ -969,8 +1060,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
         };
       }
-
-      // 8. Elektro
       if (c.includes("elektro")) {
         return {
           bg: "rgba(37, 99, 235, 0.14)",
@@ -978,8 +1067,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
         };
       }
-
-      // 9. Business
       if (c.includes("business")) {
         return {
           bg: "rgba(51, 65, 85, 0.14)",
@@ -987,8 +1074,6 @@
           icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`
         };
       }
-
-      // 10. SystemProfi
       if (c.includes("systemprofi")) {
         return {
           bg: "rgba(255, 59, 0, 0.12)",
@@ -997,7 +1082,6 @@
         };
       }
 
-      // Standard-Fallback (wenn keine Kategorie ausgewählt wurde): Viessmann Wortmarke in Vitoorange
       return {
         bg: "rgba(255, 59, 0, 0.09)",
         color: "#FF3B00",
@@ -1066,10 +1150,9 @@
       return `${y}-${m}-${day}`;
     }
 
-    function buildHeroCardHtml(item, now, isPreviewNextDays, isMulti) {
+    function buildHeroCardHtml(item, now, isMulti) {
       const start = parseSharePointDate(item.datumZeit);
       const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")} Uhr`;
-      const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
       const diffMin = Math.round((start - now) / 60000);
 
       let statusText = "Nächster Termin";
@@ -1084,8 +1167,6 @@
         const m = diffMin % 60;
         statusText = m > 0 ? `In ${h} Std. ${m} Min.` : `In ${h} Std.`;
         badgeExtraClass = "upcoming-soon";
-      } else if (isPreviewNextDays) {
-        statusText = "Kommender Termin";
       }
 
       const style = getCategoryStyle(item.kategorie);
@@ -1097,7 +1178,7 @@
           <div class="hero-top">
             <div class="live-badge ${badgeExtraClass}"><span class="pulse-dot"></span>${statusText}</div>
             <div class="hero-time-room">
-              <span class="hero-time">${dayHint}${timeStr}</span>
+              <span class="hero-time">${timeStr}</span>
               <span class="room-pill ${isPhone ? "phone" : ""}">${item.raum || "Empfang"}</span>
             </div>
           </div>
@@ -1115,22 +1196,73 @@
         </div>`;
     }
 
+    function renderFutureDrawer(futureDaysItems, todayKey) {
+      const wrap = document.getElementById("future-drawer-wrap");
+      const label = document.getElementById("future-toggle-label");
+      const list = document.getElementById("future-drawer-list");
+
+      if (!futureDaysItems || futureDaysItems.length === 0) {
+        wrap.style.display = "none";
+        wrap.classList.remove("open");
+        return;
+      }
+
+      wrap.style.display = "flex";
+      const count = futureDaysItems.length;
+      label.textContent = count === 1
+        ? "Vorschau: 1 Termin an den kommenden Tagen"
+        : `Vorschau: ${count} Termine an den kommenden Tagen`;
+
+      // Morgen-Datum ermitteln für klare Beschriftung ("Morgen" vs. Wochentag/Datum)
+      const tomorrow = getNowBerlin();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowKey = formatDateKey(tomorrow);
+
+      list.innerHTML = futureDaysItems.map(item => {
+        const start = parseSharePointDate(item.datumZeit);
+        const itemKey = formatDateKey(start);
+        const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")} Uhr`;
+        const dayText = itemKey === tomorrowKey
+          ? "Morgen"
+          : start.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+
+        const style = getCategoryStyle(item.kategorie);
+        const isPhone = (item.raum || "").toLowerCase().includes("telefon");
+
+        return `
+          <div class="future-row">
+            <div class="future-row-left">
+              <div class="apt-icon-sm" style="width:38px;height:38px;background:${style.bg};color:${style.color};">${style.icon}</div>
+              <div style="min-width:0;flex:1;">
+                <div class="future-row-title">${item.gast || item.titel}</div>
+                <div class="future-row-sub">${item.anlass || item.kategorie || "Termin"} · Gastgeber: ${item.gastgeber || "-"}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span class="future-day-badge">${dayText} · ${timeStr}</span>
+              <span class="room-pill ${isPhone ? "phone" : ""}" style="padding:4px 10px;font-size:13px;">${item.raum || "-"}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
     function renderAppointments() {
       const now = getNowBerlin();
       const todayKey = formatDateKey(now);
 
-      let activeList = appointments.filter(a => a.aktiv !== false);
-      let todays = activeList.filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) === todayKey);
-      let isPreviewNextDays = false;
+      const activeList = appointments.filter(a => a.aktiv !== false);
 
-      if (todays.length === 0 && activeList.length > 0) {
-        todays = activeList
-          .filter(a => parseSharePointDate(a.datumZeit) >= new Date(now.getTime() - 12 * 3600000))
-          .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
-        isPreviewNextDays = true;
-      } else {
-        todays.sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
-      }
+      // 1. Strikte Trennung: NUR Termine von heute vs. Termine an kommenden Tagen (morgen & später)
+      const todays = activeList
+        .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) === todayKey)
+        .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
+
+      const futureDays = activeList
+        .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) > todayKey)
+        .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
+
+      // Ausklapp-Leiste unten aktualisieren
+      renderFutureDrawer(futureDays, todayKey);
 
       const heroEl = document.getElementById("hero-container");
       const upEl = document.getElementById("upcoming-container");
@@ -1139,11 +1271,12 @@
       upEl.innerHTML = "";
       pastEl.innerHTML = "";
 
+      // Wenn HEUTE keine Termine eingetragen sind -> ruhige Willkommenskarte (keine Termine von morgen anzeigen!)
       if (todays.length === 0) {
         heroEl.innerHTML = `
           <div class="empty-card">
             <h2>Herzlich willkommen</h2>
-            <p>Aktuell stehen keine weiteren geplanten Termine auf dem Tagesplan.</p>
+            <p>Für heute stehen aktuell keine geplanten Termine auf dem Tagesplan.</p>
           </div>`;
         return;
       }
@@ -1156,9 +1289,9 @@
         const start = parseSharePointDate(item.datumZeit);
         const diffMin = (start - now) / 60000;
 
-        if (diffMin < -60 && !isPreviewNextDays) {
+        if (diffMin < -60) {
           past.push(item);
-        } else if (!isPreviewNextDays && diffMin >= -60 && diffMin <= WELCOME_WINDOW_MINUTES) {
+        } else if (diffMin >= -60 && diffMin <= WELCOME_WINDOW_MINUTES) {
           heroItems.push(item);
         } else {
           laterToday.push(item);
@@ -1172,7 +1305,7 @@
       if (heroItems.length > 0) {
         const isMulti = heroItems.length > 1;
         heroEl.innerHTML = heroItems
-          .map(item => buildHeroCardHtml(item, now, isPreviewNextDays, isMulti))
+          .map(item => buildHeroCardHtml(item, now, isMulti))
           .join("");
       } else if (past.length > 0) {
         heroEl.innerHTML = `
@@ -1185,7 +1318,6 @@
       laterToday.forEach(item => {
         const start = parseSharePointDate(item.datumZeit);
         const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
-        const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
         const style = getCategoryStyle(item.kategorie);
         const isPhone = (item.raum || "").toLowerCase().includes("telefon");
         const katPrefix = (item.kategorie || "").trim() ? `${item.kategorie} · ` : "";
@@ -1202,7 +1334,7 @@
             </div>
             <div class="apt-right">
               <span class="room-pill ${isPhone ? "phone" : ""}">${item.raum || "-"}</span>
-              <span class="apt-time">${dayHint}${timeStr}</span>
+              <span class="apt-time">${timeStr}</span>
             </div>
           </div>
           <div class="apt-details">
