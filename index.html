@@ -929,6 +929,7 @@
     let internetTimeOffsetMs = 0;
     let appointments = [];
     let weatherData = null;
+    let sunTimes = { sunrise: null, sunset: null }; // Echte Sonnenauf- und -untergangszeiten für Berlin
     let currentNewsIdx = 0;
     let drawerAutoCloseTimer = null;
 
@@ -939,7 +940,6 @@
 
       if (drawerAutoCloseTimer) clearTimeout(drawerAutoCloseTimer);
       if (isOpen) {
-        // Nach 30 Sekunden automatisch wieder einklappen, damit das Display sauber bleibt
         drawerAutoCloseTimer = setTimeout(() => {
           wrap.classList.remove("open");
         }, 30000);
@@ -1107,11 +1107,15 @@
       else if (hours >= 17) greet = "Guten Abend";
       document.getElementById("greeting-text").textContent = greet;
 
-      if (hours >= 17 || hours < 6) {
-        document.body.classList.add("evening-mode");
+      // Darkmode nach echtem Sonnenaufgang & Sonnenuntergang steuern
+      let isDark = false;
+      if (sunTimes.sunrise && sunTimes.sunset) {
+        isDark = now < sunTimes.sunrise || now >= sunTimes.sunset;
       } else {
-        document.body.classList.remove("evening-mode");
+        // Fallback vor dem ersten Wetter-Abruf
+        isDark = hours >= 17 || hours < 7;
       }
+      document.body.classList.toggle("evening-mode", isDark);
 
       const month = now.getMonth();
       const root = document.documentElement.style;
@@ -1213,7 +1217,6 @@
         ? "Vorschau: 1 Termin an den kommenden Tagen"
         : `Vorschau: ${count} Termine an den kommenden Tagen`;
 
-      // Morgen-Datum ermitteln für klare Beschriftung ("Morgen" vs. Wochentag/Datum)
       const tomorrow = getNowBerlin();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const tomorrowKey = formatDateKey(tomorrow);
@@ -1252,7 +1255,6 @@
 
       const activeList = appointments.filter(a => a.aktiv !== false);
 
-      // 1. Strikte Trennung: NUR Termine von heute vs. Termine an kommenden Tagen (morgen & später)
       const todays = activeList
         .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) === todayKey)
         .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
@@ -1261,7 +1263,6 @@
         .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) > todayKey)
         .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
 
-      // Ausklapp-Leiste unten aktualisieren
       renderFutureDrawer(futureDays, todayKey);
 
       const heroEl = document.getElementById("hero-container");
@@ -1271,7 +1272,6 @@
       upEl.innerHTML = "";
       pastEl.innerHTML = "";
 
-      // Wenn HEUTE keine Termine eingetragen sind -> ruhige Willkommenskarte (keine Termine von morgen anzeigen!)
       if (todays.length === 0) {
         heroEl.innerHTML = `
           <div class="empty-card">
@@ -1383,9 +1383,17 @@
 
     async function fetchWeather() {
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&timezone=Europe%2FBerlin&forecast_days=1`;
+        // Echte Sonnenaufgangs- und Sonnenuntergangszeiten für Berlin mit abrufen
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=1`;
         const res = await fetch(url);
         weatherData = await res.json();
+
+        if (weatherData && weatherData.daily && weatherData.daily.sunrise && weatherData.daily.sunset) {
+          sunTimes.sunrise = new Date(weatherData.daily.sunrise[0]);
+          sunTimes.sunset = new Date(weatherData.daily.sunset[0]);
+          updateEnvironment(); // Sofortigen Wechsel zwischen Tag-/Nachtmodus anwenden
+        }
+
         const temp = Math.round(weatherData.current.temperature_2m);
         const info = mapWeatherCode(weatherData.current.weather_code);
         document.getElementById("weather-icon-sm").textContent = info.icon;
@@ -1421,6 +1429,11 @@
               <div class="forecast-temp">${t}°C</div>
             </div>`;
         });
+      }
+      if (sunTimes.sunrise && sunTimes.sunset) {
+        const sr = `${String(sunTimes.sunrise.getHours()).padStart(2, "0")}:${String(sunTimes.sunrise.getMinutes()).padStart(2, "0")}`;
+        const ss = `${String(sunTimes.sunset.getHours()).padStart(2, "0")}:${String(sunTimes.sunset.getMinutes()).padStart(2, "0")}`;
+        document.getElementById("weather-modal-summary").textContent = `Sonnenaufgang ${sr} Uhr · Sonnenuntergang ${ss} Uhr`;
       }
       document.getElementById("weather-modal").classList.add("open");
     }
