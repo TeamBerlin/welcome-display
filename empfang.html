@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viessmann Empfangsdisplay (24" Widescreen)</title>
+  <style>
+    :root {
+      --brand-50: #FF3B00;
+      --graphite-10: #F4F4F4;
+      --graphite-20: #E6E6E6;
+      --graphite-30: #CCCCCC;
+      --graphite-50: #8C8C8C;
+      --graphite-70: #4A4A4A;
+      --graphite-80: #333333;
+      --graphite-90: #1F1F1F;
+      --graphite-100: #111111;
+      --card-bg: #FFFFFF;
+      --text-main: #1A1A1A;
+      --text-muted: #595959;
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --season-accent: #D97706;
+      --season-tint: rgba(217, 119, 6, 0.08);
+      --shadow-hero: 0 24px 55px rgba(0, 0, 0, 0.09);
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    body.evening-mode {
+      --graphite-10: #141414;
+      --graphite-20: #222222;
+      --card-bg: #1E1E1E;
+      --text-main: #F5F5F5;
+      --text-muted: #A3A3A3;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --shadow-hero: 0 26px 60px rgba(0, 0, 0, 0.5);
+      --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    @keyframes topBarPulse {
+      0%, 100% {
+        border-top-color: #FF3B00;
+        box-shadow: inset 0 5px 14px rgba(255, 59, 0, 0.24);
+      }
+      50% {
+        border-top-color: #FF6333;
+        box-shadow: inset 0 8px 22px rgba(255, 59, 0, 0.46);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--graphite-10);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      border-top: 10px solid var(--brand-50);
+      animation: topBarPulse 4s ease-in-out infinite;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background-color 0.8s ease, color 0.8s ease;
+    }
+
+    /* 3D Viessmann Systemhaus Hintergrundgrafik mit Vitoorange-Akzenten */
+    .bg-architecture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-architecture svg {
+      position: absolute;
+      right: 2%;
+      bottom: -2%;
+      width: 66%;
+      max-width: 1220px;
+      height: auto;
+      opacity: 0.24;
+      transition: opacity 0.8s ease;
+    }
+    body.evening-mode .bg-architecture svg { opacity: 0.15; }
+
+    .season-glow {
+      position: absolute;
+      top: -180px;
+      right: -120px;
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--season-tint) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Schnee-Canvas (rieselnde Flocken + 25px Schneedecke unten) */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* Hauptcontainer (16:9 Breitbild 1920x1080) */
+    .screen {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 46px 72px 54px;
+      gap: 32px;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* 1. Header: Begrüßung links, Internet-Uhrzeit rechts */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+    }
+    .greeting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--season-accent);
+    }
+    .season-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--season-accent);
+    }
+    h1#greeting-text {
+      font-size: 68px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+    }
+    .sub-greeting {
+      font-size: 25px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .clock-box {
+      text-align: right;
+      padding-top: 6px;
+    }
+    #clock-time {
+      font-size: 74px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    #clock-date {
+      font-size: 22px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* 2. Zentrale Begrüßungs-Bühne */
+    .stage-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* Grid für 1 Karte (zentriert, breit) oder 2 Karten nebeneinander */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+    .cards-grid.two-cols {
+      grid-template-columns: 1fr 1fr;
+      max-width: 100%;
+      gap: 36px;
+    }
+
+    /* Hero-Begrüßungskarte */
+    .hero-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 26px;
+      padding: 40px 46px;
+      box-shadow: var(--shadow-hero);
+      border-left: 8px solid var(--brand-50);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 26px;
+      transition: all 0.35s ease;
+    }
+    body.evening-mode .hero-card {
+      background: rgba(30, 30, 30, 0.92);
+    }
+
+    .cards-grid.two-cols .hero-card {
+      padding: 34px 36px;
+      gap: 22px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 59, 0, 0.1);
+      color: var(--brand-50);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .live-badge.upcoming-soon {
+      background: rgba(2, 132, 199, 0.1);
+      color: #0284C7;
+    }
+    .live-badge.upcoming-soon .pulse-dot {
+      background: #0284C7;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand-50);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.45; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .hero-time-room {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hero-time {
+      font-size: 36px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .cards-grid.two-cols .hero-time {
+      font-size: 30px;
+    }
+    .room-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 600;
+      background: var(--graphite-10);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+    .room-pill.phone {
+      background: rgba(220, 38, 38, 0.1);
+      color: #DC2626;
+      border-color: rgba(220, 38, 38, 0.2);
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .cat-icon-box {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 8px;
+    }
+    .cards-grid.two-cols .cat-icon-box {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+    }
+    .hero-guest {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+    }
+    .cards-grid.two-cols .hero-guest {
+      font-size: 38px;
+    }
+    .hero-topic {
+      font-size: 24px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    .cards-grid.two-cols .hero-topic {
+      font-size: 20px;
+    }
+
+    .hero-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 21px;
+      color: var(--text-muted);
+      gap: 16px;
+    }
+    .cards-grid.two-cols .hero-footer {
+      font-size: 18px;
+    }
+    .hero-footer strong { color: var(--text-main); font-weight: 600; }
+
+    /* Ruhe-Zustand (wenn in den nächsten 30 Min. kein Termin ansteht) */
+    .welcome-idle-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      padding: 58px 64px;
+      max-width: 920px;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 8px solid var(--brand-50);
+    }
+    body.evening-mode .welcome-idle-card {
+      background: rgba(30, 30, 30, 0.88);
+    }
+    .welcome-idle-logo {
+      margin-bottom: 22px;
+      display: inline-flex;
+    }
+    .welcome-idle-card h2 {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .welcome-idle-card p {
+      font-size: 22px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Schnee-Overlay (rieselt sanft und bleibt unten 25px hoch liegen) -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 3D Viessmann Systemhaus Grafik mit Vitoorange-Akzenten -->
+  <div class="season-glow"></div>
+  <div class="bg-architecture">
+    <svg viewBox="0 0 820 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="houseShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1A1A1A" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#1A1A1A" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="wallBack" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#6B7280" stop-opacity="0.16"/>
+        </linearGradient>
+        <linearGradient id="wallSide" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6B7280" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#4B5563" stop-opacity="0.28"/>
+        </linearGradient>
+        <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D1D5DB" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#9CA3AF" stop-opacity="0.25"/>
+        </linearGradient>
+        <linearGradient id="vitoRing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF3B00" stop-opacity="0.85"/>
+          <stop offset="55%" stop-color="#FF3B00" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#FF3B00" stop-opacity="0.75"/>
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="430" cy="395" rx="370" ry="42" stroke="#9CA3AF" stroke-width="1.4" stroke-opacity="0.55"/>
+      <g stroke="#9CA3AF" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round">
+        <path d="M135 390 L152 255 L169 390"/>
+        <path d="M142 335 L162 335 M146 298 L158 298"/>
+        <path d="M126 282 L178 282 M132 308 L172 308"/>
+        <path d="M126 282 L149 266 M178 282 L155 266"/>
+      </g>
+
+      <circle cx="515" cy="315" r="235" stroke="url(#vitoRing)" stroke-width="2.6"/>
+      <ellipse cx="485" cy="435" rx="185" ry="26" fill="url(#houseShadow)"/>
+
+      <polygon points="415,275 510,195 605,275 605,420 415,420" fill="url(#wallBack)"/>
+      <polygon points="415,420 535,436 705,408 605,392" fill="#4B5563" fill-opacity="0.22"/>
+      <polygon points="605,275 705,260 705,408 605,420" fill="url(#wallSide)"/>
+      <polygon points="510,195 612,184 705,260 605,275" fill="url(#roofGrad)"/>
+
+      <g transform="translate(534, 198)">
+        <polygon points="0,0 74,-8 134,42 60,51" fill="#374151" fill-opacity="0.68" stroke="#1F2937" stroke-width="1.2"/>
+        <line x1="37" y1="-4" x2="97" y2="46" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
+        <line x1="30" y1="25" x2="104" y2="17" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
+      </g>
+
+      <g>
+        <polygon points="434,295 462,298 462,388 434,385" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="462,298 472,295 472,385 462,388" fill="#E5E7EB"/>
+        <rect x="438" y="324" width="20" height="4" rx="1" fill="#1F2937"/>
+        <line x1="446" y1="312" x2="450" y2="312" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+      <g>
+        <polygon points="480,290 512,294 512,416 480,412" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="512,294 524,290 524,412 512,416" fill="#E5E7EB"/>
+        <rect x="485" y="328" width="22" height="5" rx="1" fill="#1F2937"/>
+        <line x1="494" y1="314" x2="498" y2="314" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+      <g>
+        <polygon points="534,284 568,288 568,334 534,330" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="568,288 580,285 580,331 568,334" fill="#E5E7EB"/>
+        <polygon points="534,284 568,288 580,285 546,281" fill="#4B5563"/>
+      </g>
+
+      <path d="M448 295 V276 H551 V284 M496 290 V276" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.75" stroke-dasharray="3 3"/>
+
+      <polyline points="415,420 415,275 510,195 605,275 605,420 415,420"
+                stroke="#FF3B00" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+
+      <g>
+        <polygon points="615,428 666,435 692,424 645,418" fill="#1A1A1A" fill-opacity="0.22"/>
+        <polygon points="622,326 664,332 664,432 622,426" fill="#2D3136"/>
+        <polygon points="664,332 686,326 686,424 664,432" fill="#6B7280"/>
+        <polygon points="622,326 664,332 686,326 645,321" fill="#4B5563"/>
+        <polygon points="627,344 659,348 659,414 627,410" fill="#111315"/>
+        <g stroke="#2D3136" stroke-width="1.2">
+          <line x1="628" y1="354" x2="658" y2="358"/>
+          <line x1="628" y1="364" x2="658" y2="368"/>
+          <line x1="628" y1="374" x2="658" y2="378"/>
+          <line x1="628" y1="384" x2="658" y2="388"/>
+          <line x1="628" y1="394" x2="658" y2="398"/>
+          <line x1="628" y1="404" x2="658" y2="408"/>
+        </g>
+        <line x1="640" y1="335" x2="646" y2="336" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+
+      <g>
+        <ellipse cx="702" cy="358" rx="7" ry="12" fill="#1F2937"/>
+        <circle cx="702" cy="355" r="3" stroke="#FF3B00" stroke-width="1.2"/>
+      </g>
+
+      <g transform="translate(362, 118)">
+        <rect width="38" height="38" rx="9" fill="#FF3B00"/>
+        <path d="M11 20 L19 13 L27 20 V27 H11 Z" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(724, 212)">
+        <rect width="42" height="42" rx="10" fill="#FF3B00"/>
+        <rect x="11" y="12" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="22" y="12" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="11" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="22" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(302, 434)">
+        <circle cx="24" cy="24" r="24" fill="#FF3B00" fill-opacity="0.16"/>
+        <path d="M10 19 A15 15 0 0 1 36 15" stroke="#FF3B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M38 29 A15 15 0 0 1 12 33" stroke="#FF3B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <rect x="18" y="23" width="3" height="7" rx="1" fill="#FF3B00"/>
+        <rect x="23" y="19" width="3" height="11" rx="1" fill="#FF3B00"/>
+        <rect x="28" y="21" width="3" height="9" rx="1" fill="#FF3B00"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="screen">
+    <!-- 1. Header: Begrüßung & Uhrzeit -->
+    <header>
+      <div class="greeting-block">
+        <div class="season-pill">
+          <span class="season-dot"></span>
+          <span id="season-label">Willkommen im Haus</span>
+        </div>
+        <h1 id="greeting-text">Guten Tag</h1>
+        <div class="sub-greeting">Schön, dass Sie heute bei uns sind.</div>
+      </div>
+
+      <div class="clock-box">
+        <div id="clock-time">--:--</div>
+        <div id="clock-date">--. -------- ----</div>
+      </div>
+    </header>
+
+    <!-- 2. Zentrale Begrüßungs-Bühne (-15 Min. bis +30 Min.) -->
+    <main class="stage-center">
+      <div id="hero-container"></div>
+    </main>
+  </div>
+
+  <script>
+    const SHAREPOINT_API_URL = "https://default36839a657f3f4bac9ea4f571f10a9a.03.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/01/workflows/bbe3d6d93db24f69a48d4e0f5659b684/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=gw0IjST-Ps2ZlalS7D6rXVf1tKRjLfsEjNvw-65ixhc";
+    const WEATHER_LAT = 52.52;
+    const WEATHER_LON = 13.405;
+
+    // SharePoint-Zeitzonen-Korrektur (US Pacific -> Berliner Ortszeit)
+    const SHAREPOINT_HOUR_OFFSET = -5;
+
+    // Zeitfenster für das 24"-Empfangsdisplay: 30 Min. vor Beginn bis 15 Min. nach Beginn
+    const SHOW_BEFORE_MINUTES = 30;
+    const SHOW_AFTER_MINUTES = 15;
+
+    let internetTimeOffsetMs = 0;
+    let appointments = [];
+    let currentTempC = null;
+    let isSnowInWeather = false;
+    let sunTimes = { sunrise: null, sunset: null };
+
+    async function syncInternetTime() {
+      try {
+        const reqStart = Date.now();
+        const res = await fetch("https://timeapi.io/api/Time/current/zone?timeZone=Europe/Berlin");
+        const data = await res.json();
+        const reqEnd = Date.now();
+        const latency = (reqEnd - reqStart) / 2;
+        if (data && data.dateTime) {
+          const serverLocal = new Date(data.dateTime);
+          internetTimeOffsetMs = (serverLocal.getTime() + latency) - Date.now();
+          updateEnvironment();
+          renderAppointments();
+        }
+      } catch (e) {
+        try {
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m`);
+          const dateHeader = res.headers.get("Date");
+          if (dateHeader) {
+            const netUtcMs = new Date(dateHeader).getTime();
+            internetTimeOffsetMs = netUtcMs - Date.now();
+            updateEnvironment();
+            renderAppointments();
+          }
+        } catch (err) {
+          console.warn("Zeit-Sync Fallback auf Systemuhr:", err);
+        }
+      }
+    }
+
+    function getNowBerlin() {
+      const correctedMs = Date.now() + internetTimeOffsetMs;
+      const berlinStr = new Date(correctedMs).toLocaleString("en-US", { timeZone: "Europe/Berlin" });
+      return new Date(berlinStr);
+    }
+
+    function getCategoryStyle(catRaw) {
+      const c = (catRaw || "").trim().toLowerCase();
+
+      if (c.includes("wärmepumpe") || c.includes("heatpump")) {
+        return {
+          bg: "rgba(2, 132, 199, 0.14)",
+          color: "#0284C7",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="10" cy="12" r="4"/><path d="M10 8v8M6 12h8M17 8v8"/></svg>`
+        };
+      }
+      if (c === "öl" || c.includes("oil") || c.startsWith("öl")) {
+        return {
+          bg: "rgba(180, 83, 9, 0.14)",
+          color: "#B45309",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M9.5 14.5a3 3 0 0 0 3 3"/></svg>`
+        };
+      }
+      if (c.includes("lüftung") || c.includes("air")) {
+        return {
+          bg: "rgba(13, 148, 136, 0.14)",
+          color: "#0D9488",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`
+        };
+      }
+      if (c.includes("speicher") || c.includes("storage")) {
+        return {
+          bg: "rgba(124, 58, 237, 0.14)",
+          color: "#7C3AED",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><line x1="10" y1="2" x2="14" y2="2"/><path d="M12 9l-2 4h4l-2 4"/></svg>`
+        };
+      }
+      if (c.includes("gas")) {
+        return {
+          bg: "rgba(5, 150, 105, 0.14)",
+          color: "#059669",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3.5-2.5-5.5-2.5-8.5-1 1.5-2 2-2.5 1.5C14 3.5 13 2.5 12 2z"/></svg>`
+        };
+      }
+      if (c.includes("solar")) {
+        return {
+          bg: "rgba(217, 119, 6, 0.14)",
+          color: "#D97706",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        };
+      }
+      if (c.includes("biomasse") || c.includes("biomass")) {
+        return {
+          bg: "rgba(21, 128, 61, 0.14)",
+          color: "#15803D",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
+        };
+      }
+      if (c.includes("elektro")) {
+        return {
+          bg: "rgba(37, 99, 235, 0.14)",
+          color: "#2563EB",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+        };
+      }
+      if (c.includes("business")) {
+        return {
+          bg: "rgba(51, 65, 85, 0.14)",
+          color: "#334155",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`
+        };
+      }
+      if (c.includes("systemprofi")) {
+        return {
+          bg: "rgba(255, 59, 0, 0.12)",
+          color: "#FF3B00",
+          icon: `<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`
+        };
+      }
+
+      return {
+        bg: "rgba(255, 59, 0, 0.09)",
+        color: "#FF3B00",
+        icon: `<svg width="68" height="30" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="3" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+          <text x="60" y="21.5" text-anchor="middle" fill="#FF3B00" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.6">VIESSMANN</text>
+          <rect x="2" y="26.5" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+        </svg>`
+      };
+    }
+
+    function updateEnvironment() {
+      const now = getNowBerlin();
+      const hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("clock-time").textContent = `${String(hours).padStart(2, "0")}:${minutes}`;
+
+      const dateStr = now.toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      document.getElementById("clock-date").textContent = dateStr;
+
+      let greet = "Guten Tag";
+      if (hours < 11) greet = "Guten Morgen";
+      else if (hours >= 17) greet = "Guten Abend";
+      document.getElementById("greeting-text").textContent = greet;
+
+      let isDark = false;
+      if (sunTimes.sunrise && sunTimes.sunset) {
+        isDark = now < sunTimes.sunrise || now >= sunTimes.sunset;
+      } else {
+        isDark = hours >= 17 || hours < 7;
+      }
+      document.body.classList.toggle("evening-mode", isDark);
+
+      const month = now.getMonth();
+      const root = document.documentElement.style;
+      const seasonLabel = document.getElementById("season-label");
+      if (month >= 2 && month <= 4) {
+        root.setProperty("--season-accent", "#10B981");
+        root.setProperty("--season-tint", "rgba(16, 185, 129, 0.1)");
+        seasonLabel.textContent = "Frühling · Willkommen";
+      } else if (month >= 5 && month <= 7) {
+        root.setProperty("--season-accent", "#F59E0B");
+        root.setProperty("--season-tint", "rgba(245, 158, 11, 0.1)");
+        seasonLabel.textContent = "Sommer · Willkommen";
+      } else if (month >= 8 && month <= 10) {
+        root.setProperty("--season-accent", "#EA580C");
+        root.setProperty("--season-tint", "rgba(234, 88, 12, 0.1)");
+        seasonLabel.textContent = "Herbst · Willkommen";
+      } else {
+        root.setProperty("--season-accent", "#0284C7");
+        root.setProperty("--season-tint", "rgba(2, 132, 199, 0.1)");
+        seasonLabel.textContent = month === 11 ? "Weihnachtszeit · Willkommen" : "Winter · Willkommen";
+      }
+    }
+
+    function parseSharePointDate(isoStr) {
+      if (!isoStr) return getNowBerlin();
+      const clean = isoStr.replace("Z", "");
+      const d = new Date(clean);
+      d.setHours(d.getHours() + SHAREPOINT_HOUR_OFFSET);
+      return d;
+    }
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`; }  function buildHeroCardHtml(item, now) { const start = parseSharePointDate(item.datumZeit); const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")} Uhr`; const diffMin = Math.round((start - now) / 60000);  let statusText = "Herzlich willkommen"; let badgeExtraClass = "";  if (diffMin <= 0 && diffMin >= -SHOW_AFTER_MINUTES) { statusText = "Läuft gerade · Herzlich willkommen"; } else if (diffMin > 0 && diffMin <= SHOW_BEFORE_MINUTES) { statusText = `In ${diffMin} Min. · Herzlich willkommen`;
+        badgeExtraClass = "upcoming-soon";
+      }
+
+      const style = getCategoryStyle(item.kategorie);
+      const isPhone = (item.raum || "").toLowerCase().includes("telefon");
+      const themaLabel = (item.kategorie || "").trim() || "Viessmann";
+
+      return `
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="live-badge ${badgeExtraClass}"><span class="pulse-dot"></span>${statusText}</div>
+            <div class="hero-time-room">
+              <span class="hero-time">${timeStr}</span>
+              <span class="room-pill ${isPhone ? "phone" : ""}">${item.raum || "Empfang"}</span>
+            </div>
+          </div>
+          <div class="hero-main">
+            <div class="cat-icon-box" style="background:${style.bg};color:${style.color};">${style.icon}</div>
+            <div>
+              <div class="hero-guest">${item.gast || item.titel}</div>
+              <div class="hero-topic">${item.anlass || item.titel || ""}</div>
+            </div>
+          </div>
+          <div class="hero-footer">
+            <span>Ihr Ansprechpartner: <strong>${item.gastgeber || "Team Vor Ort"}</strong></span>
+            <span>Thema: <strong>${themaLabel}</strong></span>
+          </div>
+        </div>`;
+    }
+
+    function renderAppointments() {
+      const now = getNowBerlin();
+      const todayKey = formatDateKey(now);
+
+      // Filtere aktive Termine von heute, die genau im Fenster [-15 Min. bis +30 Min.] liegen
+      const visibleItems = appointments
+        .filter(a => a.aktiv !== false)
+        .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) === todayKey)
+        .filter(a => {
+          const start = parseSharePointDate(a.datumZeit);
+          const diffMin = (start - now) / 60000;
+          return diffMin >= -SHOW_AFTER_MINUTES && diffMin <= SHOW_BEFORE_MINUTES;
+        })
+        .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
+
+      const heroEl = document.getElementById("hero-container");
+
+      if (visibleItems.length === 0) {
+        heroEl.innerHTML = `
+          <div class="welcome-idle-card">
+            <div class="welcome-idle-logo">
+              <svg width="180" height="44" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+                <text x="60" y="21.5" text-anchor="middle" fill="#FF3B00" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.6">VIESSMANN</text>
+                <rect x="2" y="26.5" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+              </svg>
+            </div>
+            <h2>Herzlich willkommen am Empfang</h2>
+            <p>Wir freuen uns über Ihren Besuch und sind gleich für Sie da.</p>
+          </div>`;
+        return;
+      }
+
+      const twoColsClass = visibleItems.length >= 2 ? "two-cols" : "";
+      heroEl.innerHTML = `
+        <div class="cards-grid ${twoColsClass}">
+          ${visibleItems.map(item => buildHeroCardHtml(item, now)).join("")}
+        </div>`;
+    }
+
+    async function fetchAppointments() {
+      try {
+        const res = await fetch(SHAREPOINT_API_URL);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          appointments = data;
+          renderAppointments();
+        }
+      } catch (err) {
+        console.error("SharePoint Abruf:", err);
+      }
+    }
+
+    function isSnowCode(code) {
+      return (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+    }
+
+    // Wetter wird ausschließlich im Hintergrund für Sonnenauf-/untergang & Schnee-Steuerung abgerufen
+    async function fetchEnvironmentWeather() {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=weather_code&daily=sunrise,sunset,weather_code&timezone=Europe\%2FBerlin&forecast_days=1`; const res = await fetch(url); const data = await res.json();  if (data && data.daily && data.daily.sunrise && data.daily.sunset) { sunTimes.sunrise = new Date(data.daily.sunrise[0]); sunTimes.sunset = new Date(data.daily.sunset[0]); updateEnvironment(); }  const wCode = data.current.weather_code; currentTempC = data.current.temperature_2m;  const dailyCodes = (data.daily && data.daily.weather_code) \vert{}\vert{} []; const hourlyCodes = (data.hourly && data.hourly.weather_code) \vert{}\vert{} []; isSnowInWeather = isSnowCode(wCode) \vert{}\vert{} dailyCodes.some(isSnowCode) \vert{}\vert{} hourlyCodes.some(isSnowCode); } catch (e) { console.warn("Umgebungsdaten Fallback:", e); } }  // --- Schneefall-Steuerung: Dezember (Weihnachten), unter 3°C oder Schnee im Wetterbericht --- (function initSnowEffect() { const canvas = document.getElementById("snow-canvas"); const ctx = canvas.getContext("2d"); let width = 0; let height = 0; const FLAKE_COUNT = 68; const MAX_SNOW_HEIGHT = 25; const BINS = 80; let snowPile = new Float32Array(BINS); let flakes = [];  function shouldSnowNow() { const isDecember = getNowBerlin().getMonth() === 11; const isBelow3Degrees = currentTempC !== null && currentTempC < 3; return isDecember \vert{}\vert{} isBelow3Degrees \vert{}\vert{} isSnowInWeather; }  function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }  function createFlake(startTop) { return { x: Math.random() * (width \vert{}\vert{} 1920), y: startTop ? -Math.random() * 140 : Math.random() * (height \vert{}\vert{} 1080), r: 1.8 + Math.random() * 2.8, vy: 0.45 + Math.random() * 0.85, vx: (Math.random() - 0.5) * 0.35, phase: Math.random() * Math.PI * 2, alpha: 0.45 + Math.random() * 0.45 }; }  resize(); window.addEventListener("resize", resize); for (let i = 0; i < FLAKE_COUNT; i++) { flakes.push(createFlake(false)); }  function drawSnowPile(isDark) { let maxH = 0; for (let i = 0; i < BINS; i++) { if (snowPile[i] > maxH) maxH = snowPile[i]; } if (maxH <= 0.2) return;  const binW = width / (BINS - 1); ctx.save(); ctx.beginPath(); ctx.moveTo(0, height); ctx.lineTo(0, height - snowPile[0]);  for (let i = 0; i < BINS - 1; i++) { const x0 = i * binW; const y0 = height - snowPile[i]; const x1 = (i + 1) * binW; const y1 = height - snowPile[i + 1]; const midX = (x0 + x1) / 2; const midY = (y0 + y1) / 2; ctx.quadraticCurveTo(x0, y0, midX, midY); } ctx.lineTo(width, height - snowPile[BINS - 1]); ctx.lineTo(width, height); ctx.closePath();  const grad = ctx.createLinearGradient(0, height - MAX_SNOW_HEIGHT - 4, 0, height); if (isDark) { grad.addColorStop(0, "rgba(255, 255, 255, 0.92)"); grad.addColorStop(1, "rgba(226, 232, 240, 0.96)"); } else { grad.addColorStop(0, "rgba(255, 255, 255, 0.96)"); grad.addColorStop(1, "rgba(219, 234, 254, 0.95)"); } ctx.fillStyle = grad; ctx.shadowColor = isDark ? "rgba(255, 255, 255, 0.25)" : "rgba(148, 163, 184, 0.45)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = -2; ctx.fill(); ctx.restore(); }  function animate() { ctx.clearRect(0, 0, width, height); const active = shouldSnowNow(); const isDark = document.body.classList.contains("evening-mode"); const binW = width / (BINS - 1);  if (!active) { for (let i = 0; i < BINS; i++) { if (snowPile[i] > 0) snowPile[i] = Math.max(0, snowPile[i] - 0.03); } drawSnowPile(isDark); } else { drawSnowPile(isDark);  for (let i = 0; i < flakes.length; i++) { const f = flakes[i]; f.phase += 0.018; f.y += f.vy; f.x += f.vx + Math.sin(f.phase) * 0.35;  if (f.x < -10) f.x = width + 10; if (f.x > width + 10) f.x = -10;  const binIdx = Math.max(0, Math.min(BINS - 1, Math.round(f.x / binW))); const groundY = height - snowPile[binIdx];  if (f.y >= groundY - f.r * 0.5) { if (snowPile[binIdx] < MAX_SNOW_HEIGHT) { snowPile[binIdx] = Math.min(MAX_SNOW_HEIGHT, snowPile[binIdx] + f.r * 0.16); if (binIdx > 0) snowPile[binIdx - 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx - 1], snowPile[binIdx] - 1.8)); if (binIdx < BINS - 1) snowPile[binIdx + 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx + 1], snowPile[binIdx] - 1.8)); } flakes[i] = createFlake(true); continue; }  ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); if (isDark) { ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+            } else {
+              ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.25)})`; ctx.strokeStyle = `rgba(148, 163, 184, ${f.alpha * 0.55})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+
+    syncInternetTime();
+    updateEnvironment();
+    fetchAppointments();
+    fetchEnvironmentWeather();
+
+    setInterval(syncInternetTime, 300000);
+    setInterval(updateEnvironment, 10000);
+    setInterval(renderAppointments, 15000); // Alle 15 Sek. prüfen, ob ein Termin ins 30-Min.-Fenster rutscht oder nach 15 Min. verschwindet
+    setInterval(fetchAppointments, 60000);
+    setInterval(fetchEnvironmentWeather, 900000);
+  </script>
+</body>
+</html>
