@@ -235,7 +235,6 @@
       background: rgba(30, 30, 30, 0.92);
     }
 
-    /* Etwas kompaktere Darstellung, wenn 2+ Termine gleichzeitig im 2-Stunden-Fenster begrüßt werden */
     .hero-card.multi {
       padding: 18px 24px;
       gap: 11px;
@@ -335,6 +334,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      padding: 6px;
     }
     .hero-guest {
       font-size: 34px;
@@ -384,13 +384,14 @@
       gap: 15px;
     }
     .apt-icon-sm {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      padding: 4px;
     }
     .apt-info { flex: 1; min-width: 0; }
     .apt-guest {
@@ -832,7 +833,7 @@
     // SharePoint-Zeitzonen-Korrektur (US Pacific -> Berliner Ortszeit)
     const SHAREPOINT_HOUR_OFFSET = -5;
 
-    // Begrüßungsfenster: Alle Termine ab 60 Min. nach Start bis 120 Min. (2 Stunden) vor Start werden als große Begrüßungskarte gezeigt
+    // Begrüßungsfenster: Alle Termine ab 60 Min. nach Start bis 120 Min. (2 Stunden) vor Start werden oben angezeigt
     const WELCOME_WINDOW_MINUTES = 120;
 
     let internetTimeOffsetMs = 0;
@@ -902,26 +903,109 @@
       }
     ];
 
+    // Alle 10 SharePoint-Kategorien + Viessmann Wortmarke in Vitoorange als Standard-Fallback
     function getCategoryStyle(catRaw) {
-      const c = (catRaw || "").toLowerCase();
-      if (c.includes("solar")) {
+      const c = (catRaw || "").trim().toLowerCase();
+
+      // 1. Wärmepumpe
+      if (c.includes("wärmepumpe") || c.includes("heatpump")) {
         return {
-          bg: "rgba(245, 158, 11, 0.14)",
-          color: "#D97706",
-          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+          bg: "rgba(2, 132, 199, 0.14)",
+          color: "#0284C7",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="10" cy="12" r="4"/><path d="M10 8v8M6 12h8M17 8v8"/></svg>`
         };
       }
+
+      // 2. Öl
+      if (c === "öl" || c.includes("oil") || c.startsWith("öl")) {
+        return {
+          bg: "rgba(180, 83, 9, 0.14)",
+          color: "#B45309",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/><path d="M9.5 14.5a3 3 0 0 0 3 3"/></svg>`
+        };
+      }
+
+      // 3. Lüftung
+      if (c.includes("lüftung") || c.includes("air")) {
+        return {
+          bg: "rgba(13, 148, 136, 0.14)",
+          color: "#0D9488",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`
+        };
+      }
+
+      // 4. E-Speicher
+      if (c.includes("speicher") || c.includes("storage")) {
+        return {
+          bg: "rgba(124, 58, 237, 0.14)",
+          color: "#7C3AED",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><line x1="10" y1="2" x2="14" y2="2"/><path d="M12 9l-2 4h4l-2 4"/></svg>`
+        };
+      }
+
+      // 5. Gas
       if (c.includes("gas")) {
         return {
-          bg: "rgba(16, 185, 129, 0.14)",
+          bg: "rgba(5, 150, 105, 0.14)",
           color: "#059669",
-          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3.5-2.5-5.5-2.5-8.5-1 1.5-2 2-2.5 1.5C14 3.5 13 2.5 12 2z"/></svg>`
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4-3 6-3 10a5 5 0 0 0 10 0c0-3.5-2.5-5.5-2.5-8.5-1 1.5-2 2-2.5 1.5C14 3.5 13 2.5 12 2z"/></svg>`
         };
       }
+
+      // 6. Solar
+      if (c.includes("solar")) {
+        return {
+          bg: "rgba(217, 119, 6, 0.14)",
+          color: "#D97706",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`
+        };
+      }
+
+      // 7. Biomasse
+      if (c.includes("biomasse") || c.includes("biomass")) {
+        return {
+          bg: "rgba(21, 128, 61, 0.14)",
+          color: "#15803D",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
+        };
+      }
+
+      // 8. Elektro
+      if (c.includes("elektro")) {
+        return {
+          bg: "rgba(37, 99, 235, 0.14)",
+          color: "#2563EB",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`
+        };
+      }
+
+      // 9. Business
+      if (c.includes("business")) {
+        return {
+          bg: "rgba(51, 65, 85, 0.14)",
+          color: "#334155",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`
+        };
+      }
+
+      // 10. SystemProfi
+      if (c.includes("systemprofi")) {
+        return {
+          bg: "rgba(255, 59, 0, 0.12)",
+          color: "#FF3B00",
+          icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`
+        };
+      }
+
+      // Standard-Fallback (wenn keine Kategorie ausgewählt wurde): Viessmann Wortmarke in Vitoorange
       return {
-        bg: "rgba(2, 132, 199, 0.14)",
-        color: "#0284C7",
-        icon: `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`
+        bg: "rgba(255, 59, 0, 0.09)",
+        color: "#FF3B00",
+        icon: `<svg width="54" height="24" viewBox="0 0 120 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="3" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+          <text x="60" y="21.5" text-anchor="middle" fill="#FF3B00" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14.5" letter-spacing="1.6">VIESSMANN</text>
+          <rect x="2" y="26.5" width="116" height="2.5" rx="1.25" fill="#FF3B00"/>
+        </svg>`
       };
     }
 
@@ -1006,6 +1090,7 @@
 
       const style = getCategoryStyle(item.kategorie);
       const isPhone = (item.raum || "").toLowerCase().includes("telefon");
+      const themaLabel = (item.kategorie || "").trim() || "Viessmann";
 
       return `
         <div class="hero-card ${isMulti ? "multi" : ""}">
@@ -1025,7 +1110,7 @@
           </div>
           <div class="hero-footer">
             <span>Ihr Ansprechpartner: <strong>${item.gastgeber || "Team Vor Ort"}</strong></span>
-            <span>Thema: <strong>${item.kategorie || "Beratung"}</strong></span>
+            <span>Thema: <strong>${themaLabel}</strong></span>
           </div>
         </div>`;
     }
@@ -1074,15 +1159,12 @@
         if (diffMin < -60 && !isPreviewNextDays) {
           past.push(item);
         } else if (!isPreviewNextDays && diffMin >= -60 && diffMin <= WELCOME_WINDOW_MINUTES) {
-          // Alle Termine, die gerade laufen oder innerhalb der nächsten 2 Stunden starten, kommen nach oben!
           heroItems.push(item);
         } else {
           laterToday.push(item);
         }
       });
 
-      // Fallback: Wenn heute erst später (> 2 Stunden) wieder ein Termin ansteht (oder Vorschau auf Folgetage),
-      // zeige zumindest den aller-nächsten Termin oben als Hauptkarte
       if (heroItems.length === 0 && laterToday.length > 0) {
         heroItems.push(laterToday.shift());
       }
@@ -1106,6 +1188,7 @@
         const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
         const style = getCategoryStyle(item.kategorie);
         const isPhone = (item.raum || "").toLowerCase().includes("telefon");
+        const katPrefix = (item.kategorie || "").trim() ? `${item.kategorie} · ` : "";
 
         const card = document.createElement("div");
         card.className = "apt-card";
@@ -1115,7 +1198,7 @@
             <div class="apt-icon-sm" style="background:${style.bg};color:${style.color};">${style.icon}</div>
             <div class="apt-info">
               <div class="apt-guest">${item.gast || item.titel}</div>
-              <div class="apt-sub">${item.kategorie || "Termin"} · Gastgeber: ${item.gastgeber || "-"}</div>
+              <div class="apt-sub">${katPrefix}Gastgeber: ${item.gastgeber || "-"}</div>
             </div>
             <div class="apt-right">
               <span class="room-pill ${isPhone ? "phone" : ""}">${item.raum || "-"}</span>
