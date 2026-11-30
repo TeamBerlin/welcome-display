@@ -211,7 +211,14 @@
       align-items: center;
     }
 
-    /* Hero-Karte (Aktueller / Nächster Termin) */
+    /* Hero-Container für 1 oder mehrere Begrüßungskarten im 2-Stunden-Fenster */
+    #hero-container {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Hero-Karte (Aktueller / Nächster Termin innerhalb der nächsten 2 Stunden) */
     .hero-card {
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(8px);
@@ -227,6 +234,33 @@
     body.evening-mode .hero-card {
       background: rgba(30, 30, 30, 0.92);
     }
+
+    /* Etwas kompaktere Darstellung, wenn 2+ Termine gleichzeitig im 2-Stunden-Fenster begrüßt werden */
+    .hero-card.multi {
+      padding: 18px 24px;
+      gap: 11px;
+      border-radius: 18px;
+    }
+    .hero-card.multi .hero-guest {
+      font-size: 28px;
+    }
+    .hero-card.multi .hero-topic {
+      font-size: 17px;
+      margin-top: 2px;
+    }
+    .hero-card.multi .cat-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+    }
+    .hero-card.multi .hero-time {
+      font-size: 23px;
+    }
+    .hero-card.multi .hero-footer {
+      padding-top: 9px;
+      font-size: 15px;
+    }
+
     .hero-top {
       display: flex;
       justify-content: space-between;
@@ -243,6 +277,13 @@
       border-radius: 999px;
       font-size: 14px;
       font-weight: 700;
+    }
+    .live-badge.upcoming-soon {
+      background: rgba(2, 132, 199, 0.1);
+      color: #0284C7;
+    }
+    .live-badge.upcoming-soon .pulse-dot {
+      background: #0284C7;
     }
     .pulse-dot {
       width: 8px;
@@ -318,7 +359,7 @@
     }
     .hero-footer strong { color: var(--text-main); font-weight: 600; }
 
-    /* Kommende Termine */
+    /* Spätere Termine (> 2 Stunden entfernt) */
     .upcoming-list {
       display: flex;
       flex-direction: column;
@@ -582,12 +623,10 @@
   <div class="bg-architecture">
     <svg viewBox="0 0 820 620" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <!-- Boden-Schatten unter dem 3D-Haus -->
         <radialGradient id="houseShadow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#1A1A1A" stop-opacity="0.28"/>
           <stop offset="100%" stop-color="#1A1A1A" stop-opacity="0"/>
         </radialGradient>
-        <!-- Leicht transparente 3D-Wandfüllungen -->
         <linearGradient id="wallBack" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.32"/>
           <stop offset="100%" stop-color="#6B7280" stop-opacity="0.16"/>
@@ -600,7 +639,6 @@
           <stop offset="0%" stop-color="#D1D5DB" stop-opacity="0.45"/>
           <stop offset="100%" stop-color="#9CA3AF" stop-opacity="0.25"/>
         </linearGradient>
-        <!-- Vitoorange Systemring-Verlauf -->
         <linearGradient id="vitoRing" x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stop-color="#FF3B00" stop-opacity="0.85"/>
           <stop offset="55%" stop-color="#FF3B00" stop-opacity="0.18"/>
@@ -639,21 +677,18 @@
       </g>
 
       <!-- Inneneinheiten im 3D-Haus (Vitocharge VX3, Vitocal Inneneinheit, Wandgerät) -->
-      <!-- 1. Links: Vitocharge VX3 Stromspeicher -->
       <g>
         <polygon points="434,295 462,298 462,388 434,385" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
         <polygon points="462,298 472,295 472,385 462,388" fill="#E5E7EB"/>
         <rect x="438" y="324" width="20" height="4" rx="1" fill="#1F2937"/>
         <line x1="446" y1="312" x2="450" y2="312" stroke="#FF3B00" stroke-width="2"/>
       </g>
-      <!-- 2. Mitte: Vitocal Wärmepumpen-Inneneinheit (Tower) -->
       <g>
         <polygon points="480,290 512,294 512,416 480,412" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
         <polygon points="512,294 524,290 524,412 512,416" fill="#E5E7EB"/>
         <rect x="485" y="328" width="22" height="5" rx="1" fill="#1F2937"/>
         <line x1="494" y1="314" x2="498" y2="314" stroke="#FF3B00" stroke-width="2"/>
       </g>
-      <!-- 3. Rechts oben: Kompakte Wand-Inneneinheit -->
       <g>
         <polygon points="534,284 568,288 568,334 534,330" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
         <polygon points="568,288 580,285 580,331 568,334" fill="#E5E7EB"/>
@@ -669,15 +704,10 @@
 
       <!-- 3D Wärmepumpen-Außeneinheit rechts vor der Hauswand (Vitocal 250-A) -->
       <g>
-        <!-- Schatten der Außeneinheit -->
         <polygon points="615,428 666,435 692,424 645,418" fill="#1A1A1A" fill-opacity="0.22"/>
-        <!-- Vorderseite (Anthrazit / Dunkelgrau) -->
         <polygon points="622,326 664,332 664,432 622,426" fill="#2D3136"/>
-        <!-- Rechte Seitenwand (Helleres Metallic-Grau) -->
         <polygon points="664,332 686,326 686,424 664,432" fill="#6B7280"/>
-        <!-- Oberseite -->
         <polygon points="622,326 664,332 686,326 645,321" fill="#4B5563"/>
-        <!-- Schwarzes Luftauslass-Gitter mit Lamellen -->
         <polygon points="627,344 659,348 659,414 627,410" fill="#111315"/>
         <g stroke="#2D3136" stroke-width="1.2">
           <line x1="628" y1="354" x2="658" y2="358"/>
@@ -687,7 +717,6 @@
           <line x1="628" y1="394" x2="658" y2="398"/>
           <line x1="628" y1="404" x2="658" y2="408"/>
         </g>
-        <!-- Kleiner Viessmann-Akzent oben -->
         <line x1="640" y1="335" x2="646" y2="336" stroke="#FF3B00" stroke-width="2"/>
       </g>
 
@@ -698,13 +727,10 @@
       </g>
 
       <!-- Vitoorange System-Badges auf dem Kreis -->
-      <!-- Node 1: Haus-Badge oben links -->
       <g transform="translate(362, 118)">
         <rect width="38" height="38" rx="9" fill="#FF3B00"/>
         <path d="M11 20 L19 13 L27 20 V27 H11 Z" fill="#FFFFFF"/>
       </g>
-
-      <!-- Node 2: PV-Module-Badge rechts -->
       <g transform="translate(724, 212)">
         <rect width="42" height="42" rx="10" fill="#FF3B00"/>
         <rect x="11" y="12" width="8" height="7" rx="1" fill="#FFFFFF"/>
@@ -712,8 +738,6 @@
         <rect x="11" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
         <rect x="22" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
       </g>
-
-      <!-- Node 3: Energiefluss-Badge unten links -->
       <g transform="translate(302, 434)">
         <circle cx="24" cy="24" r="24" fill="#FF3B00" fill-opacity="0.16"/>
         <path d="M10 19 A15 15 0 0 1 36 15" stroke="#FF3B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
@@ -807,6 +831,9 @@
 
     // SharePoint-Zeitzonen-Korrektur (US Pacific -> Berliner Ortszeit)
     const SHAREPOINT_HOUR_OFFSET = -5;
+
+    // Begrüßungsfenster: Alle Termine ab 60 Min. nach Start bis 120 Min. (2 Stunden) vor Start werden als große Begrüßungskarte gezeigt
+    const WELCOME_WINDOW_MINUTES = 120;
 
     let internetTimeOffsetMs = 0;
     let appointments = [];
@@ -955,6 +982,54 @@
       return `${y}-${m}-${day}`;
     }
 
+    function buildHeroCardHtml(item, now, isPreviewNextDays, isMulti) {
+      const start = parseSharePointDate(item.datumZeit);
+      const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")} Uhr`;
+      const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
+      const diffMin = Math.round((start - now) / 60000);
+
+      let statusText = "Nächster Termin";
+      let badgeExtraClass = "";
+
+      if (diffMin <= 0 && diffMin >= -60) {
+        statusText = "Läuft gerade · Herzlich willkommen";
+      } else if (diffMin > 0 && diffMin <= 60) {
+        statusText = `In ${diffMin} Min. · Willkommen`;
+      } else if (diffMin > 60 && diffMin <= WELCOME_WINDOW_MINUTES) {
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        statusText = m > 0 ? `In ${h} Std. ${m} Min.` : `In ${h} Std.`;
+        badgeExtraClass = "upcoming-soon";
+      } else if (isPreviewNextDays) {
+        statusText = "Kommender Termin";
+      }
+
+      const style = getCategoryStyle(item.kategorie);
+      const isPhone = (item.raum || "").toLowerCase().includes("telefon");
+
+      return `
+        <div class="hero-card ${isMulti ? "multi" : ""}">
+          <div class="hero-top">
+            <div class="live-badge ${badgeExtraClass}"><span class="pulse-dot"></span>${statusText}</div>
+            <div class="hero-time-room">
+              <span class="hero-time">${dayHint}${timeStr}</span>
+              <span class="room-pill ${isPhone ? "phone" : ""}">${item.raum || "Empfang"}</span>
+            </div>
+          </div>
+          <div class="hero-main">
+            <div class="cat-icon-box" style="background:${style.bg};color:${style.color};">${style.icon}</div>
+            <div>
+              <div class="hero-guest">${item.gast || item.titel}</div>
+              <div class="hero-topic">${item.anlass || item.titel || ""}</div>
+            </div>
+          </div>
+          <div class="hero-footer">
+            <span>Ihr Ansprechpartner: <strong>${item.gastgeber || "Team Vor Ort"}</strong></span>
+            <span>Thema: <strong>${item.kategorie || "Beratung"}</strong></span>
+          </div>
+        </div>`;
+    }
+
     function renderAppointments() {
       const now = getNowBerlin();
       const todayKey = formatDateKey(now);
@@ -989,55 +1064,34 @@
       }
 
       const past = [];
-      const currentAndFuture = [];
+      const heroItems = [];
+      const laterToday = [];
 
       todays.forEach(item => {
         const start = parseSharePointDate(item.datumZeit);
         const diffMin = (start - now) / 60000;
+
         if (diffMin < -60 && !isPreviewNextDays) {
           past.push(item);
+        } else if (!isPreviewNextDays && diffMin >= -60 && diffMin <= WELCOME_WINDOW_MINUTES) {
+          // Alle Termine, die gerade laufen oder innerhalb der nächsten 2 Stunden starten, kommen nach oben!
+          heroItems.push(item);
         } else {
-          currentAndFuture.push(item);
+          laterToday.push(item);
         }
       });
 
-      const heroItem = currentAndFuture.length > 0 ? currentAndFuture.shift() : null;
+      // Fallback: Wenn heute erst später (> 2 Stunden) wieder ein Termin ansteht (oder Vorschau auf Folgetage),
+      // zeige zumindest den aller-nächsten Termin oben als Hauptkarte
+      if (heroItems.length === 0 && laterToday.length > 0) {
+        heroItems.push(laterToday.shift());
+      }
 
-      if (heroItem) {
-        const start = parseSharePointDate(heroItem.datumZeit);
-        const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")} Uhr`;
-        const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
-        const diffMin = Math.round((start - now) / 60000);
-
-        let statusText = "Nächster Termin";
-        if (diffMin <= 0 && diffMin >= -60) statusText = "Läuft gerade";
-        else if (diffMin > 0 && diffMin <= 30) statusText = `In ${diffMin} Min.`;
-        else if (isPreviewNextDays) statusText = "Kommender Termin";
-
-        const style = getCategoryStyle(heroItem.kategorie);
-        const isPhone = (heroItem.raum || "").toLowerCase().includes("telefon");
-
-        heroEl.innerHTML = `
-          <div class="hero-card">
-            <div class="hero-top">
-              <div class="live-badge"><span class="pulse-dot"></span>${statusText}</div>
-              <div class="hero-time-room">
-                <span class="hero-time">${dayHint}${timeStr}</span>
-                <span class="room-pill ${isPhone ? "phone" : ""}">${heroItem.raum || "Empfang"}</span>
-              </div>
-            </div>
-            <div class="hero-main">
-              <div class="cat-icon-box" style="background:${style.bg};color:${style.color};">${style.icon}</div>
-              <div>
-                <div class="hero-guest">${heroItem.gast || heroItem.titel}</div>
-                <div class="hero-topic">${heroItem.anlass || heroItem.titel || ""}</div>
-              </div>
-            </div>
-            <div class="hero-footer">
-              <span>Ihr Ansprechpartner: <strong>${heroItem.gastgeber || "Team Vor Ort"}</strong></span>
-              <span>Thema: <strong>${heroItem.kategorie || "Beratung"}</strong></span>
-            </div>
-          </div>`;
+      if (heroItems.length > 0) {
+        const isMulti = heroItems.length > 1;
+        heroEl.innerHTML = heroItems
+          .map(item => buildHeroCardHtml(item, now, isPreviewNextDays, isMulti))
+          .join("");
       } else if (past.length > 0) {
         heroEl.innerHTML = `
           <div class="empty-card">
@@ -1046,7 +1100,7 @@
           </div>`;
       }
 
-      currentAndFuture.forEach(item => {
+      laterToday.forEach(item => {
         const start = parseSharePointDate(item.datumZeit);
         const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
         const dayHint = isPreviewNextDays ? `${String(start.getDate()).padStart(2, "0")}.${String(start.getMonth() + 1).padStart(2, "0")}. · ` : "";
