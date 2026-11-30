@@ -88,6 +88,16 @@
       z-index: 0;
     }
 
+    /* Schnee-Canvas (rieselnde Flocken + liegende Schneedecke unten) */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
     /* Hauptcontainer */
     .screen {
       position: relative;
@@ -95,7 +105,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 26px 32px 24px;
+      padding: 26px 32px 26px;
       gap: 16px;
       max-width: 1080px;
       width: 100%;
@@ -708,6 +718,9 @@
 </head>
 <body>
 
+  <!-- Schnee-Overlay (rieselt sanft und bleibt unten dezent liegen) -->
+  <canvas id="snow-canvas"></canvas>
+
   <!-- 3D Viessmann Systemhaus Grafik mit Vitoorange-Akzenten -->
   <div class="season-glow"></div>
   <div class="bg-architecture">
@@ -929,7 +942,8 @@
     let internetTimeOffsetMs = 0;
     let appointments = [];
     let weatherData = null;
-    let sunTimes = { sunrise: null, sunset: null }; // Echte Sonnenauf- und -untergangszeiten für Berlin
+    let isLiveSnowWeather = false;
+    let sunTimes = { sunrise: null, sunset: null };
     let currentNewsIdx = 0;
     let drawerAutoCloseTimer = null;
 
@@ -1112,7 +1126,6 @@
       if (sunTimes.sunrise && sunTimes.sunset) {
         isDark = now < sunTimes.sunrise || now >= sunTimes.sunset;
       } else {
-        // Fallback vor dem ersten Wetter-Abruf
         isDark = hours >= 17 || hours < 7;
       }
       document.body.classList.toggle("evening-mode", isDark);
@@ -1200,7 +1213,7 @@
         </div>`;
     }
 
-    function renderFutureDrawer(futureDaysItems, todayKey) {
+    function renderFutureDrawer(futureDaysItems) {
       const wrap = document.getElementById("future-drawer-wrap");
       const label = document.getElementById("future-toggle-label");
       const list = document.getElementById("future-drawer-list");
@@ -1263,7 +1276,7 @@
         .filter(a => formatDateKey(parseSharePointDate(a.datumZeit)) > todayKey)
         .sort((a, b) => parseSharePointDate(a.datumZeit) - parseSharePointDate(b.datumZeit));
 
-      renderFutureDrawer(futureDays, todayKey);
+      renderFutureDrawer(futureDays);
 
       const heroEl = document.getElementById("hero-container");
       const upEl = document.getElementById("upcoming-container");
@@ -1383,7 +1396,6 @@
 
     async function fetchWeather() {
       try {
-        // Echte Sonnenaufgangs- und Sonnenuntergangszeiten für Berlin mit abrufen
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=1`;
         const res = await fetch(url);
         weatherData = await res.json();
@@ -1391,11 +1403,14 @@
         if (weatherData && weatherData.daily && weatherData.daily.sunrise && weatherData.daily.sunset) {
           sunTimes.sunrise = new Date(weatherData.daily.sunrise[0]);
           sunTimes.sunset = new Date(weatherData.daily.sunset[0]);
-          updateEnvironment(); // Sofortigen Wechsel zwischen Tag-/Nachtmodus anwenden
+          updateEnvironment();
         }
 
+        const wCode = weatherData.current.weather_code;
+        isLiveSnowWeather = (wCode >= 71 && wCode <= 77) || (wCode >= 85 && wCode <= 86);
+
         const temp = Math.round(weatherData.current.temperature_2m);
-        const info = mapWeatherCode(weatherData.current.weather_code);
+        const info = mapWeatherCode(wCode);
         document.getElementById("weather-icon-sm").textContent = info.icon;
         document.getElementById("weather-temp-sm").textContent = `${temp}°C`;
         document.getElementById("weather-desc-sm").textContent = `Berlin · ${info.label}`;
@@ -1461,6 +1476,137 @@
       document.getElementById("weather-modal").classList.remove("open");
       document.getElementById("news-modal").classList.remove("open");
     }
+
+    // --- Dezenter Winter-Schneefall & liegende Schneedecke am unteren Rand ---
+    (function initSnowEffect() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+      let width = 0;
+      let height = 0;
+      const FLAKE_COUNT = 58;
+      const MAX_SNOW_HEIGHT = 17; // Dezente Schneedecke am unteren Rand (in px)
+      const BINS = 64;
+      let snowPile = new Float32Array(BINS);
+      let flakes = [];
+
+      function isSnowSeason() {
+        const m = getNowBerlin().getMonth(); // 10 = Nov, 11 = Dez, 0 = Jan, 1 = Feb
+        return m === 10 || m === 11 || m === 0 || m === 1 || isLiveSnowWeather;
+      }
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlake(startTop) {
+        return {
+          x: Math.random() * (width || 1080),
+          y: startTop ? -Math.random() * 140 : Math.random() * (height || 1920),
+          r: 1.6 + Math.random() * 2.8,
+          vy: 0.45 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.35,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.45 + Math.random() * 0.45
+        };
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      for (let i = 0; i < FLAKE_COUNT; i++) {
+        flakes.push(createFlake(false));
+      }
+
+      function drawSnowPile(isDark) {
+        const binW = width / (BINS - 1);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(0, height - snowPile[0]);
+
+        for (let i = 0; i < BINS - 1; i++) {
+          const x0 = i * binW;
+          const y0 = height - snowPile[i];
+          const x1 = (i + 1) * binW;
+          const y1 = height - snowPile[i + 1];
+          const midX = (x0 + x1) / 2;
+          const midY = (y0 + y1) / 2;
+          ctx.quadraticCurveTo(x0, y0, midX, midY);
+        }
+        ctx.lineTo(width, height - snowPile[BINS - 1]);
+        ctx.lineTo(width, height);
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(0, height - MAX_SNOW_HEIGHT - 4, 0, height);
+        if (isDark) {
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+          grad.addColorStop(1, "rgba(226, 232, 240, 0.96)");
+        } else {
+          grad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+          grad.addColorStop(1, "rgba(219, 234, 254, 0.95)");
+        }
+        ctx.fillStyle = grad;
+        ctx.shadowColor = isDark ? "rgba(255, 255, 255, 0.25)" : "rgba(148, 163, 184, 0.45)";
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = -2;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        if (isSnowSeason()) {
+          const isDark = document.body.classList.contains("evening-mode");
+          const binW = width / (BINS - 1);
+
+          // Schneedecke zeichnen
+          drawSnowPile(isDark);
+
+          // Flocken bewegen & zeichnen
+          for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.phase += 0.018;
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(f.phase) * 0.35;
+
+            if (f.x < -10) f.x = width + 10;
+            if (f.x > width + 10) f.x = -10;
+
+            const binIdx = Math.max(0, Math.min(BINS - 1, Math.round(f.x / binW)));
+            const groundY = height - snowPile[binIdx];
+
+            if (f.y >= groundY - f.r * 0.5) {
+              // Schnee bleibt sanft liegen, bis die dezente Maximalhöhe erreicht ist
+              if (snowPile[binIdx] < MAX_SNOW_HEIGHT) {
+                snowPile[binIdx] = Math.min(MAX_SNOW_HEIGHT, snowPile[binIdx] + f.r * 0.14);
+                // Nachbarpunkte leicht glätten, damit weiche Schneewehen entstehen
+                if (binIdx > 0) snowPile[binIdx - 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx - 1], snowPile[binIdx] - 1.5));
+                if (binIdx < BINS - 1) snowPile[binIdx + 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx + 1], snowPile[binIdx] - 1.5));
+              }
+              flakes[i] = createFlake(true);
+              continue;
+            }
+
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            if (isDark) {
+              ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+            } else {
+              // Im hellen Tagmodus mit zartem Eisblau-Kontrast, damit die Flocken sichtbar bleiben
+              ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.25)})`;
+              ctx.strokeStyle = `rgba(148, 163, 184, ${f.alpha * 0.55})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      requestAnimationFrame(animate);
+    })();
 
     syncInternetTime();
     updateEnvironment();
