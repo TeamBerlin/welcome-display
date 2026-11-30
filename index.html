@@ -43,6 +43,17 @@
       zoom: 1.42;
     }
 
+    @keyframes topBarPulse {
+      0%, 100% {
+        border-top-color: #FF3B00;
+        box-shadow: inset 0 5px 14px rgba(255, 59, 0, 0.24);
+      }
+      50% {
+        border-top-color: #FF6333;
+        box-shadow: inset 0 8px 22px rgba(255, 59, 0, 0.46);
+      }
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--graphite-10);
@@ -50,7 +61,8 @@
       height: 70.422vh;
       width: 70.422vw;
       overflow: hidden;
-      border-top: 6px solid var(--brand-50);
+      border-top: 10px solid var(--brand-50);
+      animation: topBarPulse 4s ease-in-out infinite;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -105,7 +117,7 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 26px 32px 26px;
+      padding: 24px 32px 30px;
       gap: 16px;
       max-width: 1080px;
       width: 100%;
@@ -718,7 +730,7 @@
 </head>
 <body>
 
-  <!-- Schnee-Overlay (rieselt sanft und bleibt unten dezent liegen) -->
+  <!-- Schnee-Overlay (rieselt sanft und bleibt unten 25px hoch liegen) -->
   <canvas id="snow-canvas"></canvas>
 
   <!-- 3D Viessmann Systemhaus Grafik mit Vitoorange-Akzenten -->
@@ -942,7 +954,8 @@
     let internetTimeOffsetMs = 0;
     let appointments = [];
     let weatherData = null;
-    let isLiveSnowWeather = false;
+    let currentTempC = null;
+    let isSnowInWeather = false;
     let sunTimes = { sunrise: null, sunset: null };
     let currentNewsIdx = 0;
     let drawerAutoCloseTimer = null;
@@ -1121,7 +1134,6 @@
       else if (hours >= 17) greet = "Guten Abend";
       document.getElementById("greeting-text").textContent = greet;
 
-      // Darkmode nach echtem Sonnenaufgang & Sonnenuntergang steuern
       let isDark = false;
       if (sunTimes.sunrise && sunTimes.sunset) {
         isDark = now < sunTimes.sunrise || now >= sunTimes.sunset;
@@ -1148,7 +1160,7 @@
       } else {
         root.setProperty("--season-accent", "#0284C7");
         root.setProperty("--season-tint", "rgba(2, 132, 199, 0.1)");
-        seasonLabel.textContent = month === 11 ? "Winterzeit · Dezember" : "Winter · Willkommen";
+        seasonLabel.textContent = month === 11 ? "Weihnachtszeit · Willkommen" : "Winter · Willkommen";
       }
     }
 
@@ -1394,9 +1406,13 @@
       }
     }
 
+    function isSnowCode(code) {
+      return (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+    }
+
     async function fetchWeather() {
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=sunrise,sunset&timezone=Europe%2FBerlin&forecast_days=1`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LAT}&longitude=${WEATHER_LON}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=sunrise,sunset,weather_code&timezone=Europe%2FBerlin&forecast_days=1`;
         const res = await fetch(url);
         weatherData = await res.json();
 
@@ -1407,9 +1423,13 @@
         }
 
         const wCode = weatherData.current.weather_code;
-        isLiveSnowWeather = (wCode >= 71 && wCode <= 77) || (wCode >= 85 && wCode <= 86);
+        currentTempC = weatherData.current.temperature_2m;
 
-        const temp = Math.round(weatherData.current.temperature_2m);
+        const dailyCodes = (weatherData.daily && weatherData.daily.weather_code) || [];
+        const hourlyCodes = (weatherData.hourly && weatherData.hourly.weather_code) || [];
+        isSnowInWeather = isSnowCode(wCode) || dailyCodes.some(isSnowCode) || hourlyCodes.some(isSnowCode);
+
+        const temp = Math.round(currentTempC);
         const info = mapWeatherCode(wCode);
         document.getElementById("weather-icon-sm").textContent = info.icon;
         document.getElementById("weather-temp-sm").textContent = `${temp}°C`;
@@ -1424,7 +1444,7 @@
       if (code <= 3) return { icon: "⛅", label: "Heiter" };
       if (code <= 48) return { icon: "🌫️", label: "Nebel" };
       if (code <= 67) return { icon: "🌧️", label: "Regen" };
-      if (code <= 77) return { icon: "❄️", label: "Schnee" };
+      if (isSnowCode(code)) return { icon: "❄️", label: "Schnee" };
       return { icon: "🌦️", label: "Wechselhaft" };
     }
 
@@ -1477,21 +1497,22 @@
       document.getElementById("news-modal").classList.remove("open");
     }
 
-    // --- Dezenter Winter-Schneefall & liegende Schneedecke am unteren Rand ---
+    // --- Schneefall-Steuerung: Dezember (Weihnachten), unter 3°C oder Schnee im Wetterbericht ---
     (function initSnowEffect() {
       const canvas = document.getElementById("snow-canvas");
       const ctx = canvas.getContext("2d");
       let width = 0;
       let height = 0;
       const FLAKE_COUNT = 58;
-      const MAX_SNOW_HEIGHT = 17; // Dezente Schneedecke am unteren Rand (in px)
+      const MAX_SNOW_HEIGHT = 25; // 25 Pixel Schneedecke am unteren Bildschirmrand
       const BINS = 64;
       let snowPile = new Float32Array(BINS);
       let flakes = [];
 
-      function isSnowSeason() {
-        const m = getNowBerlin().getMonth(); // 10 = Nov, 11 = Dez, 0 = Jan, 1 = Feb
-        return m === 10 || m === 11 || m === 0 || m === 1 || isLiveSnowWeather;
+      function shouldSnowNow() {
+        const isDecember = getNowBerlin().getMonth() === 11;
+        const isBelow3Degrees = currentTempC !== null && currentTempC < 3;
+        return isDecember || isBelow3Degrees || isSnowInWeather;
       }
 
       function resize() {
@@ -1518,6 +1539,12 @@
       }
 
       function drawSnowPile(isDark) {
+        let maxH = 0;
+        for (let i = 0; i < BINS; i++) {
+          if (snowPile[i] > maxH) maxH = snowPile[i];
+        }
+        if (maxH <= 0.2) return;
+
         const binW = width / (BINS - 1);
         ctx.save();
         ctx.beginPath();
@@ -1555,15 +1582,18 @@
 
       function animate() {
         ctx.clearRect(0, 0, width, height);
+        const active = shouldSnowNow();
+        const isDark = document.body.classList.contains("evening-mode");
+        const binW = width / (BINS - 1);
 
-        if (isSnowSeason()) {
-          const isDark = document.body.classList.contains("evening-mode");
-          const binW = width / (BINS - 1);
-
-          // Schneedecke zeichnen
+        if (!active) {
+          for (let i = 0; i < BINS; i++) {
+            if (snowPile[i] > 0) snowPile[i] = Math.max(0, snowPile[i] - 0.03);
+          }
+          drawSnowPile(isDark);
+        } else {
           drawSnowPile(isDark);
 
-          // Flocken bewegen & zeichnen
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
             f.phase += 0.018;
@@ -1577,12 +1607,10 @@
             const groundY = height - snowPile[binIdx];
 
             if (f.y >= groundY - f.r * 0.5) {
-              // Schnee bleibt sanft liegen, bis die dezente Maximalhöhe erreicht ist
               if (snowPile[binIdx] < MAX_SNOW_HEIGHT) {
-                snowPile[binIdx] = Math.min(MAX_SNOW_HEIGHT, snowPile[binIdx] + f.r * 0.14);
-                // Nachbarpunkte leicht glätten, damit weiche Schneewehen entstehen
-                if (binIdx > 0) snowPile[binIdx - 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx - 1], snowPile[binIdx] - 1.5));
-                if (binIdx < BINS - 1) snowPile[binIdx + 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx + 1], snowPile[binIdx] - 1.5));
+                snowPile[binIdx] = Math.min(MAX_SNOW_HEIGHT, snowPile[binIdx] + f.r * 0.16);
+                if (binIdx > 0) snowPile[binIdx - 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx - 1], snowPile[binIdx] - 1.8));
+                if (binIdx < BINS - 1) snowPile[binIdx + 1] = Math.min(MAX_SNOW_HEIGHT, Math.max(snowPile[binIdx + 1], snowPile[binIdx] - 1.8));
               }
               flakes[i] = createFlake(true);
               continue;
@@ -1593,7 +1621,6 @@
             if (isDark) {
               ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
             } else {
-              // Im hellen Tagmodus mit zartem Eisblau-Kontrast, damit die Flocken sichtbar bleiben
               ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.25)})`;
               ctx.strokeStyle = `rgba(148, 163, 184, ${f.alpha * 0.55})`;
               ctx.lineWidth = 0.8;
