@@ -57,7 +57,7 @@
       transition: background-color 0.8s ease, color 0.8s ease;
     }
 
-    /* Dezente Viessmann-Architektur-Hintergrundgrafik */
+    /* 3D Viessmann Systemhaus Hintergrundgrafik mit Vitoorange-Akzenten */
     .bg-architecture {
       position: absolute;
       inset: 0;
@@ -67,15 +67,15 @@
     }
     .bg-architecture svg {
       position: absolute;
-      right: -6%;
-      bottom: 14%;
-      width: 82%;
+      right: -8%;
+      bottom: 8%;
+      width: 106%;
       height: auto;
-      opacity: 0.055;
-      stroke: var(--text-main);
+      opacity: 0.26;
       transition: opacity 0.8s ease;
     }
-    body.evening-mode .bg-architecture svg { opacity: 0.04; }
+    body.evening-mode .bg-architecture svg { opacity: 0.16; }
+
     .season-glow {
       position: absolute;
       top: -120px;
@@ -213,7 +213,8 @@
 
     /* Hero-Karte (Aktueller / Nächster Termin) */
     .hero-card {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       border-radius: 20px;
       padding: 24px 28px;
       box-shadow: var(--shadow-hero);
@@ -222,6 +223,9 @@
       flex-direction: column;
       gap: 15px;
       transition: all 0.35s ease;
+    }
+    body.evening-mode .hero-card {
+      background: rgba(30, 30, 30, 0.92);
     }
     .hero-top {
       display: flex;
@@ -321,13 +325,17 @@
       gap: 11px;
     }
     .apt-card {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
       border-radius: 16px;
       padding: 16px 22px;
       box-shadow: var(--shadow-card);
       border: 1px solid var(--border-subtle);
       cursor: pointer;
       transition: all 0.25s ease;
+    }
+    body.evening-mode .apt-card {
+      background: rgba(30, 30, 30, 0.9);
     }
     .apt-row {
       display: flex;
@@ -388,12 +396,13 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      opacity: 0.6;
+      opacity: 0.65;
       transform: scale(0.97);
       transform-origin: top center;
     }
     .past-card {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
       border-radius: 12px;
       padding: 10px 16px;
       border: 1px solid var(--border-subtle);
@@ -403,24 +412,32 @@
       font-size: 15px;
       cursor: pointer;
     }
+    body.evening-mode .past-card {
+      background: rgba(30, 30, 30, 0.85);
+    }
     .past-left { display: flex; align-items: center; gap: 10px; }
     .past-check { color: #16A34A; font-weight: 700; }
 
     /* Empty / Feierabend State */
     .empty-card {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
       border-radius: 20px;
       padding: 28px 26px;
       text-align: center;
       box-shadow: var(--shadow-card);
       border: 1px solid var(--border-subtle);
     }
+    body.evening-mode .empty-card {
+      background: rgba(30, 30, 30, 0.9);
+    }
     .empty-card h2 { font-size: 23px; margin-bottom: 6px; }
     .empty-card p { color: var(--text-muted); font-size: 16px; }
 
     /* 3. Moderner News- & Video-Bereich */
     .news-box {
-      background: var(--card-bg);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
       border-radius: 20px;
       padding: 16px 22px;
       box-shadow: var(--shadow-card);
@@ -432,6 +449,9 @@
       position: relative;
       overflow: hidden;
       min-height: 124px;
+    }
+    body.evening-mode .news-box {
+      background: rgba(30, 30, 30, 0.94);
     }
     .news-media {
       width: 148px;
@@ -557,18 +577,151 @@
 </head>
 <body>
 
-  <!-- Dezente Viessmann Architektur-Grafik im Hintergrund -->
+  <!-- 3D Viessmann Systemhaus Grafik mit Vitoorange-Akzenten -->
   <div class="season-glow"></div>
   <div class="bg-architecture">
-    <svg viewBox="0 0 500 420" fill="none" stroke-width="2.2">
-      <path d="M40 210 L250 45 L460 210" />
-      <path d="M85 175 L85 390 L415 390 L415 175" />
-      <rect x="130" y="235" width="75" height="120" rx="6" />
-      <circle cx="167" cy="272" r="20" />
-      <circle cx="167" cy="322" r="20" />
-      <rect x="245" y="195" width="52" height="82" rx="4" />
-      <path d="M271 277 L271 335 L335 335" />
-      <rect x="335" y="255" width="48" height="105" rx="8" />
+    <svg viewBox="0 0 820 620" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Boden-Schatten unter dem 3D-Haus -->
+        <radialGradient id="houseShadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1A1A1A" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#1A1A1A" stop-opacity="0"/>
+        </radialGradient>
+        <!-- Leicht transparente 3D-Wandfüllungen -->
+        <linearGradient id="wallBack" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9CA3AF" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#6B7280" stop-opacity="0.16"/>
+        </linearGradient>
+        <linearGradient id="wallSide" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6B7280" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#4B5563" stop-opacity="0.28"/>
+        </linearGradient>
+        <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#D1D5DB" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#9CA3AF" stop-opacity="0.25"/>
+        </linearGradient>
+        <!-- Vitoorange Systemring-Verlauf -->
+        <linearGradient id="vitoRing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FF3B00" stop-opacity="0.85"/>
+          <stop offset="55%" stop-color="#FF3B00" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#FF3B00" stop-opacity="0.75"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Horizontale Netz-Ellipse & Strommast links -->
+      <ellipse cx="430" cy="395" rx="370" ry="42" stroke="#9CA3AF" stroke-width="1.4" stroke-opacity="0.55"/>
+      <g stroke="#9CA3AF" stroke-width="1.6" stroke-opacity="0.65" stroke-linecap="round">
+        <path d="M135 390 L152 255 L169 390"/>
+        <path d="M142 335 L162 335 M146 298 L158 298"/>
+        <path d="M126 282 L178 282 M132 308 L172 308"/>
+        <path d="M126 282 L149 266 M178 282 L155 266"/>
+      </g>
+
+      <!-- Großer Vitoorange Systemkreis -->
+      <circle cx="515" cy="315" r="235" stroke="url(#vitoRing)" stroke-width="2.6"/>
+
+      <!-- Bodenschatten unter dem Systemhaus -->
+      <ellipse cx="485" cy="435" rx="185" ry="26" fill="url(#houseShadow)"/>
+
+      <!-- 3D Systemhaus: Rückwand & Bodenplatte -->
+      <polygon points="415,275 510,195 605,275 605,420 415,420" fill="url(#wallBack)"/>
+      <polygon points="415,420 535,436 705,408 605,392" fill="#4B5563" fill-opacity="0.22"/>
+
+      <!-- 3D Systemhaus: Rechte Seitenwand & Dachfläche -->
+      <polygon points="605,275 705,260 705,408 605,420" fill="url(#wallSide)"/>
+      <polygon points="510,195 612,184 705,260 605,275" fill="url(#roofGrad)"/>
+
+      <!-- Solar / PV-Module auf der 3D-Dachfläche -->
+      <g transform="translate(534, 198)">
+        <polygon points="0,0 74,-8 134,42 60,51" fill="#374151" fill-opacity="0.68" stroke="#1F2937" stroke-width="1.2"/>
+        <line x1="37" y1="-4" x2="97" y2="46" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
+        <line x1="30" y1="25" x2="104" y2="17" stroke="#9CA3AF" stroke-width="0.9" stroke-opacity="0.5"/>
+      </g>
+
+      <!-- Inneneinheiten im 3D-Haus (Vitocharge VX3, Vitocal Inneneinheit, Wandgerät) -->
+      <!-- 1. Links: Vitocharge VX3 Stromspeicher -->
+      <g>
+        <polygon points="434,295 462,298 462,388 434,385" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="462,298 472,295 472,385 462,388" fill="#E5E7EB"/>
+        <rect x="438" y="324" width="20" height="4" rx="1" fill="#1F2937"/>
+        <line x1="446" y1="312" x2="450" y2="312" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+      <!-- 2. Mitte: Vitocal Wärmepumpen-Inneneinheit (Tower) -->
+      <g>
+        <polygon points="480,290 512,294 512,416 480,412" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="512,294 524,290 524,412 512,416" fill="#E5E7EB"/>
+        <rect x="485" y="328" width="22" height="5" rx="1" fill="#1F2937"/>
+        <line x1="494" y1="314" x2="498" y2="314" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+      <!-- 3. Rechts oben: Kompakte Wand-Inneneinheit -->
+      <g>
+        <polygon points="534,284 568,288 568,334 534,330" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+        <polygon points="568,288 580,285 580,331 568,334" fill="#E5E7EB"/>
+        <polygon points="534,284 568,288 580,285 546,281" fill="#4B5563"/>
+      </g>
+
+      <!-- Feine System-Verbindungsleitungen im Inneren -->
+      <path d="M448 295 V276 H551 V284 M496 290 V276" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.75" stroke-dasharray="3 3"/>
+
+      <!-- Vitoorange 3D-Schnittkante (Frontrahmen des Systemhauses) -->
+      <polyline points="415,420 415,275 510,195 605,275 605,420 415,420"
+                stroke="#FF3B00" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+
+      <!-- 3D Wärmepumpen-Außeneinheit rechts vor der Hauswand (Vitocal 250-A) -->
+      <g>
+        <!-- Schatten der Außeneinheit -->
+        <polygon points="615,428 666,435 692,424 645,418" fill="#1A1A1A" fill-opacity="0.22"/>
+        <!-- Vorderseite (Anthrazit / Dunkelgrau) -->
+        <polygon points="622,326 664,332 664,432 622,426" fill="#2D3136"/>
+        <!-- Rechte Seitenwand (Helleres Metallic-Grau) -->
+        <polygon points="664,332 686,326 686,424 664,432" fill="#6B7280"/>
+        <!-- Oberseite -->
+        <polygon points="622,326 664,332 686,326 645,321" fill="#4B5563"/>
+        <!-- Schwarzes Luftauslass-Gitter mit Lamellen -->
+        <polygon points="627,344 659,348 659,414 627,410" fill="#111315"/>
+        <g stroke="#2D3136" stroke-width="1.2">
+          <line x1="628" y1="354" x2="658" y2="358"/>
+          <line x1="628" y1="364" x2="658" y2="368"/>
+          <line x1="628" y1="374" x2="658" y2="378"/>
+          <line x1="628" y1="384" x2="658" y2="388"/>
+          <line x1="628" y1="394" x2="658" y2="398"/>
+          <line x1="628" y1="404" x2="658" y2="408"/>
+        </g>
+        <!-- Kleiner Viessmann-Akzent oben -->
+        <line x1="640" y1="335" x2="646" y2="336" stroke="#FF3B00" stroke-width="2"/>
+      </g>
+
+      <!-- Wallbox rechts an der Seitenwand -->
+      <g>
+        <ellipse cx="702" cy="358" rx="7" ry="12" fill="#1F2937"/>
+        <circle cx="702" cy="355" r="3" stroke="#FF3B00" stroke-width="1.2"/>
+      </g>
+
+      <!-- Vitoorange System-Badges auf dem Kreis -->
+      <!-- Node 1: Haus-Badge oben links -->
+      <g transform="translate(362, 118)">
+        <rect width="38" height="38" rx="9" fill="#FF3B00"/>
+        <path d="M11 20 L19 13 L27 20 V27 H11 Z" fill="#FFFFFF"/>
+      </g>
+
+      <!-- Node 2: PV-Module-Badge rechts -->
+      <g transform="translate(724, 212)">
+        <rect width="42" height="42" rx="10" fill="#FF3B00"/>
+        <rect x="11" y="12" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="22" y="12" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="11" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
+        <rect x="22" y="22" width="8" height="7" rx="1" fill="#FFFFFF"/>
+      </g>
+
+      <!-- Node 3: Energiefluss-Badge unten links -->
+      <g transform="translate(302, 434)">
+        <circle cx="24" cy="24" r="24" fill="#FF3B00" fill-opacity="0.16"/>
+        <path d="M10 19 A15 15 0 0 1 36 15" stroke="#FF3B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M38 29 A15 15 0 0 1 12 33" stroke="#FF3B00" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <rect x="18" y="23" width="3" height="7" rx="1" fill="#FF3B00"/>
+        <rect x="23" y="19" width="3" height="11" rx="1" fill="#FF3B00"/>
+        <rect x="28" y="21" width="3" height="9" rx="1" fill="#FF3B00"/>
+      </g>
     </svg>
   </div>
 
