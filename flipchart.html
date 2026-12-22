@@ -3,165 +3,300 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Viessmann Digitales Flipchart</title>
+  <title>Flipchart Touch Studio</title>
   <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & STRIKTES APP-SHELL RESET (100% OFFLINE)
+       ========================================================================== */
     :root {
-      --brand-50: #FF3B00;
-      --bg-app: #F4F4F4;
-      --paper-bg: #FFFFFF;
-      --toolbar-bg: rgba(255, 255, 255, 0.96);
-      --text-main: #1A1A1A;
-      --text-muted: #595959;
-      --border-subtle: rgba(0, 0, 0, 0.1);
-      --grid-color: rgba(0, 0, 0, 0.06);
-      --shadow-bar: 0 8px 28px rgba(0, 0, 0, 0.08);
+      --bg-ui: #F1F5F9;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --surface-hover: #E2E8F0;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --accent: #E63222;
+      --accent-bright: #FF3B00;
+      --accent-soft: rgba(230, 50, 34, 0.11);
+      --selection: #1E73BE;
+      --shadow-float: 0 8px 28px rgba(15, 23, 42, 0.15), 0 2px 6px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
-    body.dark-mode {
-      --bg-app: #141414;
-      --paper-bg: #1E1E1E;
-      --toolbar-bg: rgba(30, 30, 30, 0.96);
-      --text-main: #F5F5F5;
-      --text-muted: #A3A3A3;
-      --border-subtle: rgba(255, 255, 255, 0.12);
-      --grid-color: rgba(255, 255, 255, 0.06);
-      --shadow-bar: 0 10px 30px rgba(0, 0, 0, 0.45);
-    }
-
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
-      height: 100%;
+      margin: 0;
+      padding: 0;
       width: 100%;
+      height: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-app);
-      color: var(--text-main);
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      border-top: 8px solid var(--brand-50);
-    }
-
-    /* Obere Leiste */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 24px;
-      background: var(--toolbar-bg);
-      border-bottom: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-bar);
-      z-index: 20;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-app);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      text-decoration: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .back-btn:active { transform: scale(0.96); }
-
-    .title-text {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .page-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-app);
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .page-label {
-      font-size: 15px;
-      font-weight: 600;
-      min-width: 90px;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: var(--bg-app);
-      color: var(--text-main);
-      border: 1px solid var(--border-subtle);
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .icon-btn:active { transform: scale(0.95); }
-    .icon-btn.primary {
-      background: var(--brand-50);
-      color: #FFFFFF;
-      border-color: var(--brand-50);
-    }
-
-    /* Zeichenfläche */
-    .canvas-stage {
-      flex: 1;
-      position: relative;
-      background-color: var(--paper-bg);
-      overflow: hidden;
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font-sans);
       touch-action: none;
     }
 
-    .canvas-stage.grid-dots {
-      background-image: radial-gradient(var(--grid-color) 1.6px, transparent 1.6px);
-      background-size: 28px 28px;
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      background: #FFFFFF;
     }
 
-    .canvas-stage.grid-lines {
+    /* ==========================================================================
+       2. OBERE KOPFZEILE (FIXED 52px, KEIN ABSCHNEIDEN, SAUBER RECHTS)
+       ========================================================================== */
+    header.top-bar {
+      flex-shrink: 0;
+      width: 100%;
+      height: 52px;
+      padding: 0 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow: hidden;
+      z-index: 40;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .top-group.left {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-bar {
+      width: 5px;
+      height: 24px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+      flex-shrink: 0;
+    }
+
+    .page-title-input {
+      flex: 0 1 140px;
+      min-width: 72px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-soft);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .page-title-input:focus {
+      background: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .top-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.12s;
+    }
+    .top-btn:hover, .top-btn:active { background: var(--surface-hover); }
+    .top-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .top-btn.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .top-btn.accent:hover, .top-btn.accent:active { background: var(--accent-bright); }
+    .top-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    .bg-select {
+      height: 36px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 1020px) {
+      .brand-mark span { display: none; }
+      .top-btn .lbl-hide-md { display: none; }
+    }
+    @media (max-width: 720px) {
+      .top-btn .lbl-hide-sm { display: none; }
+      .top-btn { padding: 0 7px; }
+      .page-title-input { flex: 0 1 90px; }
+    }
+
+    /* ==========================================================================
+       3. MITTLERER ARBEITSBEREICH (100% VOLLE BREITE & HÖHE, EDGE-TO-EDGE)
+       ========================================================================== */
+    main#stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background-color: #FFFFFF;
+      touch-action: none;
+    }
+
+    main#stage[data-bg="blank"] { background-color: #FFFFFF; background-image: none; }
+    main#stage[data-bg="dotted"] {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#CBD5E1 1.6px, transparent 1.6px);
+      background-size: 28px 28px;
+    }
+    main#stage[data-bg="grid"] {
+      background-color: #FFFFFF;
       background-image:
-        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+        linear-gradient(to right, rgba(148, 163, 184, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    main#stage[data-bg="lined"] {
+      background-color: #FFFFFF;
+      background-image: linear-gradient(to bottom, rgba(148, 163, 184, 0.4) 1px, transparent 1px);
+      background-size: 100% 38px;
+    }
+    main#stage[data-bg="chalkboard"] {
+      background-color: #1F2E28;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px);
       background-size: 32px 32px;
     }
 
-    #draw-canvas, #preview-canvas {
+    /* Dezente Flipchart-Ringbindungs-Ösen gleichmäßig über volle Breite */
+    .binder-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.5;
+    }
+    .binder-ring {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #94A3B8;
+      background: #F1F5F9;
+    }
+    main#stage[data-bg="chalkboard"] .binder-ring {
+      border-color: rgba(255,255,255,0.35);
+      background: #14201B;
+    }
+
+    /* Optionaler 9:16-Hilfsrahmen (standardmäßig AUS) */
+    #guide916 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 94%;
+      aspect-ratio: 9 / 16;
+      max-width: 96%;
+      border: 2px dashed rgba(230, 50, 34, 0.45);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 7;
+      display: none;
+    }
+    #guide916.visible { display: block; }
+    #guide916::after {
+      content: "9:16";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(230, 50, 34, 0.65);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      pointer-events: none;
+      color: #94A3B8;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      padding: 24px;
+      z-index: 5;
+      opacity: 0.72;
+    }
+    main#stage[data-bg="chalkboard"] .empty-hint { color: rgba(255,255,255,0.32); }
+    .empty-hint.hidden { display: none; }
+
+    #drawCanvas, #previewCanvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -169,456 +304,2302 @@
       display: block;
       touch-action: none;
     }
-    #preview-canvas {
+    #drawCanvas { z-index: 10; }
+    #previewCanvas { z-index: 14; pointer-events: none; }
+
+    #objectsLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
       pointer-events: none;
     }
+    #objectsLayer.select-mode { pointer-events: auto; }
 
-    /* Untere Werkzeugleiste */
-    .bottom-dock {
+    /* Platzierte Objekte */
+    .canvas-item {
+      position: absolute;
+      transform-origin: center center;
+      pointer-events: auto;
+      cursor: grab;
+      touch-action: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 14px 20px;
-      background: var(--toolbar-bg);
-      border-top: 1px solid var(--border-subtle);
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
-      z-index: 20;
-      flex-wrap: wrap;
+    }
+    body.drawing-tool-active .canvas-item { pointer-events: none; }
+    .canvas-item:active { cursor: grabbing; }
+    .canvas-item.selected {
+      outline: 2.5px dashed var(--selection);
+      outline-offset: 6px;
+      border-radius: 8px;
     }
 
-    .dock-group {
+    .item-visual {
+      width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding-right: 14px;
-      border-right: 1px solid var(--border-subtle);
+      justify-content: center;
+      pointer-events: none;
     }
-    .dock-group:last-child {
-      padding-right: 0;
-      border-right: none;
+    .item-visual svg, .item-visual img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
     }
 
-    .tool-btn {
-      display: inline-flex;
+    .item-label {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .note-box {
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      border-radius: 8px 8px 22px 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 15px;
-      border-radius: 14px;
-      border: 1px solid transparent;
-      background: var(--bg-app);
-      color: var(--text-main);
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      text-align: center;
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1.3;
+      color: #0F172A;
+      word-break: break-word;
+      white-space: pre-wrap;
     }
-    .tool-btn.active {
-      background: rgba(255, 59, 0, 0.12);
-      color: var(--brand-50);
-      border-color: rgba(255, 59, 0, 0.4);
+    .note-box.text-only {
+      background: transparent;
+      box-shadow: none;
+      font-size: 24px;
+      padding: 6px;
     }
-    .tool-btn:active { transform: scale(0.95); }
 
-    .color-dot {
+    /* Resize- & Rotate-Anfasser */
+    .item-handle {
+      position: absolute;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 3px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s ease;
-      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+      background: #FFFFFF;
+      border: 3px solid var(--selection);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--selection);
+      font-size: 15px;
+      font-weight: 800;
+      z-index: 30;
+      touch-action: none;
     }
-    .color-dot.active {
-      transform: scale(1.16);
-      border-color: var(--brand-50);
-      box-shadow: 0 0 0 2px var(--paper-bg) inset;
+    .canvas-item.selected .item-handle { display: flex; }
+    .handle-resize { right: -18px; bottom: -18px; cursor: nwse-resize; }
+    .handle-rotate { top: -46px; left: 50%; transform: translateX(-50%); cursor: grab; }
+    .handle-rotate::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 14px;
+      background: var(--selection);
+      pointer-events: none;
     }
 
-    .size-btn {
-      width: 36px;
-      height: 36px;
+    /* ==========================================================================
+       4. SCHWEBENDE FARB-/KONTEXTLEISTE INNERHALB VON main#stage
+       ========================================================================== */
+    .floating-bar {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-float);
+      max-width: calc(100% - 20px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .floating-bar::-webkit-scrollbar { display: none; }
+    .floating-bar.hidden { display: none; }
+
+    .color-palette { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-app);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1.5px #94A3B8;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-swatch.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px var(--accent);
+    }
+    .color-picker {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .bar-sep { width: 1px; height: 22px; background: var(--border-light); flex-shrink: 0; }
+
+    .pill-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pill-btn {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tool-hint {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    /* Objekt-Aktionsleiste (oben mittig im Stage schwebend, nie verdeckt) */
+    #itemToolbar {
+      position: absolute;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 48;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px 8px;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      box-shadow: var(--shadow-float);
+      max-width: calc(100% - 20px);
+      overflow-x: auto;
+    }
+    #itemToolbar.visible { display: flex; }
+
+    .it-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .it-btn:hover, .it-btn:active { background: var(--surface-hover); }
+    .it-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .it-btn.danger {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: var(--accent);
+    }
+    .it-btn.danger:hover { background: var(--accent); color: #FFFFFF; }
+    .it-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #CBD5E1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       5. CLIPART-SCHUBLADE (BOTTOM-SHEET ÜBER DEM DOCK)
+       ========================================================================== */
+    .clipart-drawer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      background: rgba(255, 255, 255, 0.99);
+      border-top: 2px solid var(--border);
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.14);
+      display: none;
+      flex-direction: column;
+      max-height: min(62vh, 460px);
+    }
+    .clipart-drawer.open { display: flex; }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 140px;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .btn-upload {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-upload:hover { background: var(--accent); color: #FFFFFF; }
+
+    .drawer-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 7px 12px;
+      overflow-x: auto;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+      touch-action: pan-x;
+    }
+    .drawer-tab {
+      flex-shrink: 0;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .drawer-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .clipart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 9px;
+      padding: 10px 12px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      touch-action: pan-y;
+    }
+
+    .clipart-card {
+      position: relative;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px 6px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .clipart-card:hover, .clipart-card:active { border-color: var(--accent); }
+    .clipart-preview {
+      width: 72px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .clipart-preview svg, .clipart-preview img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .clipart-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.18;
+      pointer-events: none;
+    }
+    .custom-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
       cursor: pointer;
     }
-    .size-btn.active {
-      border-color: var(--brand-50);
-      background: rgba(255, 59, 0, 0.12);
+
+    /* ==========================================================================
+       6. UNTERE WERKZEUGLEISTE (footer#dock – NIE ABGESCHNITTEN!)
+       ========================================================================== */
+    footer#dock {
+      flex-shrink: 0;
+      width: 100%;
+      min-height: 64px;
+      padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+      background: #FFFFFF;
+      border-top: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      z-index: 60;
     }
-    .size-circle {
-      border-radius: 50%;
-      background: var(--text-main);
+    @media (max-width: 1100px) {
+      footer#dock { justify-content: flex-start; }
     }
 
-    .toast {
-      position: fixed;
-      top: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1A1A1A;
+    .tool-btn {
+      flex-shrink: 0;
+      min-width: 50px;
+      height: 48px;
+      padding: 0 7px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tool-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+    .tool-btn span { font-size: 10px; font-weight: 700; white-space: nowrap; line-height: 1.1; }
+    .tool-btn:hover { background: var(--surface-soft); }
+    .tool-btn.active {
+      background: var(--accent);
       color: #FFFFFF;
-      padding: 10px 22px;
+    }
+    .tool-btn.clipart-cta {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent);
+      color: var(--accent);
+      padding: 0 11px;
+    }
+    .tool-btn.clipart-cta.active,
+    .tool-btn.clipart-cta:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .tool-btn:disabled { opacity: 0.3; pointer-events: none; }
+    .dock-sep { width: 1px; height: 32px; background: var(--border-light); flex-shrink: 0; margin: 0 2px; }
+
+    /* Drag Ghost & Toast */
+    #dragGhost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.28));
+      opacity: 0.92;
+    }
+    #dragGhost.active { display: flex; }
+    #dragGhost svg, #dragGhost img { width: 100%; height: 100%; object-fit: contain; }
+
+    #toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 150;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 8px 18px;
       border-radius: 999px;
-      font-size: 15px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.24);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
-      z-index: 50;
+      transition: all 0.2s ease;
     }
-    .toast.show { opacity: 0.94; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+    .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+    .modal-text { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45; }
+    .modal-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      margin-bottom: 14px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-textarea:focus { border-color: var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-modal {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal.secondary { background: var(--surface-hover); color: var(--text); }
+    .btn-modal.primary { background: var(--accent); color: #FFFFFF; }
+
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+    .page-thumb {
+      background: var(--surface-soft);
+      border: 2px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .page-thumb.active { border-color: var(--accent); background: var(--accent-soft); }
+    .mini-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn.del { color: var(--accent); border-color: #FECACA; }
   </style>
 </head>
-<body>
+<body class="drawing-tool-active">
+  <div id="app">
+    <input type="file" id="customSvgInput" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple style="display:none;" />
+    <input type="file" id="projectLoadInput" accept=".json,application/json" style="display:none;" />
 
-  <!-- Obere Steuerleiste -->
-  <header class="top-bar">
-    <div class="brand-group">
-      <a href="index.html" class="back-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        Willkommensbildschirm
-      </a>
-      <div class="title-text">Digitales Flipchart</div>
+    <!-- 1. OBERE KOPFZEILE -->
+    <header class="top-bar">
+      <div class="top-group left">
+        <div class="brand-mark">
+          <div class="brand-bar"></div>
+          <span>Flipchart Touch Studio</span>
+        </div>
+        <input type="text" class="page-title-input" id="pageTitleInput" value="Blatt 1" title="Blatt-Titel bearbeiten" />
+        <button class="top-btn" id="btnPageOverview" title="Seitenübersicht">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>
+          <span id="pageCountBadge">1 / 1</span>
+        </button>
+      </div>
+
+      <div class="top-group">
+        <select class="bg-select" id="bgSelect" title="Papier-Hintergrund">
+          <option value="dotted">Punkte</option>
+          <option value="blank">Blanko</option>
+          <option value="grid">Kariert</option>
+          <option value="lined">Liniert</option>
+          <option value="chalkboard">Tafel</option>
+        </select>
+        <button class="top-btn" id="btnToggle916" title="9:16-Hilfsrahmen ein-/ausblenden">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="1.5" stroke-dasharray="3 2"/></svg>
+          <span class="lbl-hide-md">9:16</span>
+        </button>
+        <button class="top-btn" id="btnSaveJson" title="Projekt als JSON speichern">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+          <span class="lbl-hide-sm">JSON</span>
+        </button>
+        <button class="top-btn" id="btnLoadJson" title="Projekt laden (JSON)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="lbl-hide-sm">Laden</span>
+        </button>
+        <button class="top-btn" id="btnFullscreen" title="Vollbild umschalten">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button class="top-btn accent" id="btnExportPng" title="Als PNG exportieren">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>PNG</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. MITTLERER ARBEITSBEREICH (100% VOLLE BREITE & HÖHE) -->
+    <main id="stage" data-bg="dotted">
+      <div class="binder-bar" aria-hidden="true">
+        <div class="binder-ring"></div><div class="binder-ring"></div><div class="binder-ring"></div>
+        <div class="binder-ring"></div><div class="binder-ring"></div><div class="binder-ring"></div>
+        <div class="binder-ring"></div><div class="binder-ring"></div><div class="binder-ring"></div>
+      </div>
+
+      <div id="guide916" aria-hidden="true"></div>
+
+      <div class="empty-hint" id="emptyHint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="46" height="46">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+        </svg>
+        <div>Hier zeichnen oder Clipart hineinziehen</div>
+      </div>
+
+      <canvas id="drawCanvas"></canvas>
+      <canvas id="previewCanvas"></canvas>
+      <div id="objectsLayer"></div>
+
+      <!-- Schwebende Objekt-Aktionsleiste (oben mittig im Stage) -->
+      <div id="itemToolbar">
+        <div id="itColorGroup" style="display:flex;align-items:center;gap:4px;">
+          <div class="it-color-dot" data-icolor="#1A1F24" style="background:#1A1F24"></div>
+          <div class="it-color-dot" data-icolor="#E63222" style="background:#E63222"></div>
+          <div class="it-color-dot" data-icolor="#1E73BE" style="background:#1E73BE"></div>
+          <div class="it-color-dot" data-icolor="#10B981" style="background:#10B981"></div>
+          <div class="it-color-dot" data-icolor="#F59E0B" style="background:#F59E0B"></div>
+          <div class="bar-sep"></div>
+        </div>
+        <button class="it-btn" id="itEditText" title="Text bearbeiten">Text</button>
+        <button class="it-btn" id="itSmaller" title="Kleiner">−</button>
+        <button class="it-btn" id="itBigger" title="Größer">+</button>
+        <button class="it-btn" id="itRotate90" title="Um 90° drehen">90°</button>
+        <button class="it-btn" id="itFlipX" title="Horizontal spiegeln">⇄</button>
+        <button class="it-btn" id="itToggleLabel" title="Beschriftung ein/aus">Label</button>
+        <button class="it-btn" id="itLayerUp" title="Ebene hoch">▲</button>
+        <button class="it-btn" id="itLayerDown" title="Ebene runter">▼</button>
+        <button class="it-btn" id="itDuplicate" title="Duplizieren">❐</button>
+        <button class="it-btn danger" id="itDelete" title="Löschen">✕</button>
+      </div>
+
+      <!-- Schwebende Farb- & Strichstärken-Leiste (IMMER sichtbar über footer#dock) -->
+      <div class="floating-bar" id="floatingBar">
+        <div class="color-palette" id="colorPalette">
+          <button class="color-swatch active" data-color="#1A1F24" style="background:#1A1F24" title="Schwarz"></button>
+          <button class="color-swatch" data-color="#E63222" style="background:#E63222" title="Rot"></button>
+          <button class="color-swatch" data-color="#1E73BE" style="background:#1E73BE" title="Blau"></button>
+          <button class="color-swatch" data-color="#10B981" style="background:#10B981" title="Grün"></button>
+          <button class="color-swatch" data-color="#F59E0B" style="background:#F59E0B" title="Orange"></button>
+          <button class="color-swatch" data-color="#64748B" style="background:#64748B" title="Grau"></button>
+          <button class="color-swatch" data-color="#FFFFFF" style="background:#FFFFFF" title="Weiß"></button>
+          <input type="color" class="color-picker" id="customColorPicker" value="#E63222" title="Eigene Farbe" />
+        </div>
+        <div class="bar-sep" id="subSep"></div>
+        <div class="pill-group" id="sizeGroup">
+          <button class="pill-btn" data-size="3">Dünn</button>
+          <button class="pill-btn active" data-size="6">Mittel</button>
+          <button class="pill-btn" data-size="13">Dick</button>
+        </div>
+        <div class="bar-sep"></div>
+        <span class="tool-hint" id="toolHint">Marker</span>
+      </div>
+
+      <!-- Clipart-Schublade als Bottom-Sheet über dem Dock -->
+      <section class="clipart-drawer" id="clipartDrawer">
+        <div class="drawer-top">
+          <input type="search" class="search-input" id="clipartSearch" placeholder="Clipart suchen (z.B. Vitocal, Vitocell, Wallbox...)" />
+          <button class="btn-upload" id="btnUploadSvg">+ Eigene SVG / Bild</button>
+          <button class="drawer-close" id="btnCloseDrawer" title="Schließen">✕</button>
+        </div>
+        <div class="drawer-tabs" id="drawerTabs"></div>
+        <div class="clipart-grid" id="clipartGrid"></div>
+      </section>
+    </main>
+
+    <!-- 3. UNTERE WERKZEUGLEISTE (IMMERSICHTBAR, NIE ABGESCHNITTEN) -->
+    <footer id="dock">
+      <button class="tool-btn" data-tool="select" title="Auswählen & Bewegen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-7 1.5L9 20 5 3z"/></svg>
+        <span>Auswahl</span>
+      </button>
+      <button class="tool-btn active" data-tool="marker" title="Filzstift / Marker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+        <span>Stift</span>
+      </button>
+      <button class="tool-btn" data-tool="highlighter" title="Textmarker">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l-6 6v3h9l3-3"/><path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+        <span>Textmarker</span>
+      </button>
+      <button class="tool-btn" data-tool="arrow" title="Pfeil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="10 5 19 5 19 14"/></svg>
+        <span>Pfeil</span>
+      </button>
+      <button class="tool-btn" data-tool="line" title="Linie">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4"/></svg>
+        <span>Linie</span>
+      </button>
+      <button class="tool-btn" data-tool="rect" title="Rechteck">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>
+        <span>Rechteck</span>
+      </button>
+      <button class="tool-btn" data-tool="circle" title="Kreis">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>
+        <span>Kreis</span>
+      </button>
+      <button class="tool-btn" id="btnAddText" title="Freitext einfügen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span>Text</span>
+      </button>
+      <button class="tool-btn" id="btnAddNote" title="Haftnotiz einfügen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/></svg>
+        <span>Notiz</span>
+      </button>
+      <button class="tool-btn" data-tool="eraser" title="Radierer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11.4 20"/></svg>
+        <span>Radierer</span>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <button class="tool-btn clipart-cta" id="btnToggleClipart" title="Cliparts öffnen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Cliparts (56)</span>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <button class="tool-btn" id="btnUndo" title="Rückgängig">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <span>Zurück</span>
+      </button>
+      <button class="tool-btn" id="btnRedo" title="Wiederholen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        <span>Vor</span>
+      </button>
+      <button class="tool-btn" id="btnClearPage" title="Blatt leeren">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        <span>Leeren</span>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <button class="tool-btn" id="btnPrevPage" title="Vorheriges Blatt" style="min-width:38px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="navPageLabel" style="font-size:12px;font-weight:800;min-width:34px;text-align:center;flex-shrink:0;">1/1</span>
+      <button class="tool-btn" id="btnNextPage" title="Nächstes Blatt" style="min-width:38px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="tool-btn" id="btnNewPage" title="Neues Blatt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Neu</span>
+      </button>
+    </footer>
+
+    <div id="dragGhost"></div>
+    <div id="toast"></div>
+
+    <!-- MODALS -->
+    <div class="modal-backdrop" id="clearModal">
+      <div class="modal-box">
+        <div class="modal-title">Aktuelles Blatt leeren?</div>
+        <div class="modal-text">Alle Zeichnungen und Objekte auf diesem Blatt werden entfernt. Du kannst den Schritt über „Zurück“ wiederherstellen.</div>
+        <div class="modal-actions">
+          <button class="btn-modal secondary" id="btnCancelClear">Abbrechen</button>
+          <button class="btn-modal primary" id="btnConfirmClear">Leeren</button>
+        </div>
+      </div>
     </div>
 
-    <div class="page-controls">
-      <button class="icon-btn" id="prev-page-btn" title="Vorherige Seite">‹</button>
-      <span class="page-label" id="page-label">Blatt 1 / 1</span>
-      <button class="icon-btn" id="next-page-btn" title="Nächste Seite">›</button>
-      <button class="icon-btn primary" id="new-page-btn" title="Neues Blatt">+ Blatt</button>
+    <div class="modal-backdrop" id="textModal">
+      <div class="modal-box">
+        <div class="modal-title">Text bearbeiten</div>
+        <textarea class="modal-textarea" id="textModalInput" placeholder="Text eingeben..."></textarea>
+        <div class="modal-actions">
+          <button class="btn-modal secondary" id="btnCancelText">Abbrechen</button>
+          <button class="btn-modal primary" id="btnSaveText">Übernehmen</button>
+        </div>
+      </div>
     </div>
 
-    <div class="top-actions">
-      <button class="icon-btn" id="grid-btn" title="Raster wechseln">Raster</button>
-      <button class="icon-btn" id="theme-btn" title="Hell / Dunkel">☾</button>
-      <button class="icon-btn" id="undo-btn" title="Rückgängig">↶</button>
-      <button class="icon-btn" id="clear-btn" title="Blatt leeren">Leeren</button>
-      <button class="icon-btn primary" id="save-btn" title="Als Bild speichern">PNG</button>
+    <div class="modal-backdrop" id="pagesModal">
+      <div class="modal-box" style="max-width:580px;">
+        <div class="modal-title">Seitenübersicht</div>
+        <div class="pages-grid" id="pagesGrid"></div>
+        <div class="modal-actions">
+          <button class="btn-modal secondary" id="btnClosePages">Schließen</button>
+          <button class="btn-modal primary" id="btnModalNewPage">+ Neues Blatt</button>
+        </div>
+      </div>
     </div>
-  </header>
-
-  <!-- Zeichenfläche -->
-  <main class="canvas-stage grid-dots" id="canvas-stage">
-    <canvas id="draw-canvas"></canvas>
-    <canvas id="preview-canvas"></canvas>
-  </main>
-
-  <!-- Untere Werkzeugleiste -->
-  <footer class="bottom-dock">
-    <div class="dock-group">
-      <button class="tool-btn active" data-tool="pen">✎ Stift</button>
-      <button class="tool-btn" data-tool="marker">Marker</button>
-      <button class="tool-btn" data-tool="line">╱ Linie</button>
-      <button class="tool-btn" data-tool="rect">▭ Rahmen</button>
-      <button class="tool-btn" data-tool="circle">◯ Kreis</button>
-      <button class="tool-btn" data-tool="eraser">Radierer</button>
-    </div>
-
-    <div class="dock-group" id="color-group">
-      <div class="color-dot active" data-color="#1A1A1A" style="background:#1A1A1A;" title="Graphit"></div>
-      <div class="color-dot" data-color="#FF3B00" style="background:#FF3B00;" title="Vitoorange"></div>
-      <div class="color-dot" data-color="#0284C7" style="background:#0284C7;" title="Blau"></div>
-      <div class="color-dot" data-color="#059669" style="background:#059669;" title="Grün"></div>
-      <div class="color-dot" data-color="#D97706" style="background:#D97706;" title="Gelb/Orange"></div>
-      <div class="color-dot" data-color="#FFFFFF" style="background:#FFFFFF;" title="Weiß"></div>
-    </div>
-
-    <div class="dock-group" id="size-group">
-      <button class="size-btn" data-size="3" title="Fein"><span class="size-circle" style="width:6px;height:6px;"></span></button>
-      <button class="size-btn active" data-size="6" title="Normal"><span class="size-circle" style="width:11px;height:11px;"></span></button>
-      <button class="size-btn" data-size="14" title="Dick"><span class="size-circle" style="width:18px;height:18px;"></span></button>
-    </div>
-  </footer>
-
-  <div class="toast" id="toast">Gespeichert</div>
+  </div>
 
   <script>
-    (function () {
-      const stage = document.getElementById("canvas-stage");
-      const canvas = document.getElementById("draw-canvas");
-      const preview = document.getElementById("preview-canvas");
-      const ctx = canvas.getContext("2d");
-      const pctx = preview.getContext("2d");
+    /* ==========================================================================
+       SVG-BAUSTEINE (100% EXPLIZITE GEOMETRIE, VOLLFARBIG, KEIN UMFAERBEN)
+       ========================================================================== */
+    const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
-      let tool = "pen";
-      let color = "#1A1A1A";
-      let lineWidth = 6;
-      let isDrawing = false;
-      let startX = 0;
-      let startY = 0;
-      let lastX = 0;
-      let lastY = 0;
+    function vSlats(x, y, w, h, step = 4.2, color = '#464E56') {
+      let d = '';
+      for (let i = x + step; i < x + w; i += step) d += `M${i},${y}V${y + h}`;
+      return `<path d="${d}" stroke="${color}" stroke-width="1.2" opacity="0.72"/>`;
+    }
+    function hSlats(x, y, w, h, step = 3.8, color = '#464E56') {
+      let d = '';
+      for (let i = y + step; i < y + h; i += step) d += `M${x},${i}H${x + w}`;
+      return `<path d="${d}" stroke="${color}" stroke-width="1.15" opacity="0.72"/>`;
+    }
+    function towerRedAbove(x, y, w = 68, h = 210) {
+      return `
+        <rect x="${x + 2}" y="${y + h - 4}" width="${w - 4}" height="4" rx="1" fill="#1C2024"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h - 4}" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+        <rect x="${x}" y="${y + 56}" width="${w}" height="18" fill="#1E2226"/>
+        <rect x="${x}" y="${y + 54}" width="${w}" height="2.4" fill="#E63222"/>
+        <rect x="${x + w/2 - 8}" y="${y + 61}" width="16" height="2.2" rx="1" fill="#E2E8F0"/>
+      `;
+    }
+    function towerSilverBand(x, y, w = 68, h = 210) {
+      return `
+        <rect x="${x + 2}" y="${y + h - 4}" width="${w - 4}" height="4" rx="1" fill="#1C2024"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h - 4}" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+        <rect x="${x}" y="${y + 56}" width="${w}" height="16" fill="#E2E8F0" stroke="#94A3B8" stroke-width="0.8"/>
+        <rect x="${x + 12}" y="${y + 57}" width="${w - 24}" height="14" rx="1" fill="#1E2226"/>
+        <rect x="${x + w/2 - 7}" y="${y + 51}" width="14" height="2" rx="1" fill="#475569"/>
+      `;
+    }
+    function oduDarkVertical(x, y, w = 126, h = 148, twoFans = true) {
+      const fans = twoFans
+        ? `<circle cx="${x + 38}" cy="${y + 42}" r="30" fill="#181C20" opacity="0.86"/>
+           <circle cx="${x + 38}" cy="${y + 106}" r="30" fill="#181C20" opacity="0.86"/>`
+        : `<circle cx="${x + 38}" cy="${y + h/2 + 1}" r="30" fill="#181C20" opacity="0.86"/>`;
+      return `
+        <rect x="${x + 3}" y="${y + h - 3}" width="${w - 6}" height="3" fill="#14171A"/>
+        <rect x="${x}" y="${y}" width="${w}" height="${h - 3}" rx="1.5" fill="#2B3238" stroke="#1E2226" stroke-width="1.5"/>
+        ${fans}
+        ${vSlats(x + 1, y + 1, w - 2, h - 5, 4.2)}
+        <rect x="${x + w/2 - 10}" y="${y + 6}" width="20" height="7" rx="1" fill="#181C20"/>
+        <rect x="${x + w/2 - 6}" y="${y + 8.6}" width="12" height="1.8" rx="0.9" fill="#E2E8F0"/>
+      `;
+    }
+    function oduSplitTwoTone(x, y, w = 126, h = 148) {
+      const lw = Math.round(w * 0.6);
+      const rw = w - lw;
+      return `
+        <rect x="${x + 3}" y="${y + h - 3}" width="${w - 6}" height="3" fill="#14171A"/>
+        <rect x="${x}" y="${y}" width="${lw}" height="${h - 3}" fill="#2B3238" stroke="#1E2226" stroke-width="1.4"/>
+        <circle cx="${x + lw/2}" cy="${y + 42}" r="29" fill="#181C20" opacity="0.86"/>
+        <circle cx="${x + lw/2}" cy="${y + 106}" r="29" fill="#181C20" opacity="0.86"/>
+        ${hSlats(x + 1, y + 2, lw - 2, h - 6, 3.8)}
+        <rect x="${x + lw}" y="${y}" width="${rw}" height="${h - 3}" fill="#C4C6C4" stroke="#64748B" stroke-width="1.4"/>
+        <rect x="${x + lw + rw/2 - 6}" y="${y + 9}" width="12" height="2.2" rx="1" fill="#334155"/>
+      `;
+    }
+    function odu200IE(w = 152, h = 144) {
+      const lw = Math.round(w * 0.6);
+      const rw = w - lw;
+      const cy = Math.round(h / 2) + 2;
+      return `<svg ${NS} viewBox="0 0 ${w + 6} ${h + 6}">
+        <rect x="6" y="${h}" width="${w - 6}" height="4" fill="#14171A"/>
+        <rect x="3" y="3" width="${lw}" height="${h - 3}" fill="#2B3238" stroke="#1E2226" stroke-width="1.5"/>
+        <circle cx="${3 + lw/2}" cy="${cy}" r="${Math.min(34, h * 0.27)}" fill="#181C20" opacity="0.9"/>
+        ${vSlats(4, 4, lw - 2, h - 5, 4.2)}
+        <circle cx="${3 + lw/2}" cy="${cy}" r="12" fill="#1C2024"/>
+        <rect x="${3 + lw/2 - 7}" y="${cy - 1.2}" width="14" height="2.4" rx="1" fill="#E2E8F0"/>
+        <rect x="${3 + lw}" y="3" width="${rw}" height="${h - 3}" fill="#4D545C" stroke="#1E2226" stroke-width="1.5"/>
+        <rect x="${3 + lw - 1.8}" y="5" width="3.6" height="22" rx="1" fill="#E63222"/>
+      </svg>`;
+    }
+    function appIcon(innerSvg) {
+      return `<svg ${NS} viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="22" fill="#F0380F"/>
+        ${innerSvg}
+      </svg>`;
+    }
 
-      // Mehrseiten-Speicher (Data-URLs)
-      let pages = [null];
-      let currentPage = 0;
-      let undoStack = [];
-      let gridMode = 1; // 0 = leer, 1 = Punkte, 2 = Karo
-      const gridClasses = ["", "grid-dots", "grid-lines"];
+    /* ==========================================================================
+       ALLE 56 VIESSMANN / SYSTEM-SVGs + 14 FLIPCHART-SYMBOLE
+       ========================================================================== */
+    const CATEGORIES = [
+      { id: 'all', label: 'Alle (56)' },
+      { id: 'wp', label: 'Wärmepumpen (11)' },
+      { id: 'idu_odu', label: 'IDU / ODU (7)' },
+      { id: 'kessel', label: 'Kessel & Hybrid (6)' },
+      { id: 'lueftung', label: 'Lüftung (4)' },
+      { id: 'speicher', label: 'Speicher & Wasser (4)' },
+      { id: 'pv_wallbox', label: 'PV & Wallbox (5)' },
+      { id: 'regelung', label: 'Regelung (5)' },
+      { id: 'zubehoer', label: 'Zubehör (8)' },
+      { id: 'apps', label: 'Apps & Portale (6)' },
+      { id: 'flipchart', label: 'Flipchart (14)' },
+      { id: 'custom', label: 'Eigene' }
+    ];
 
-      function showToast(msg) {
-        const t = document.getElementById("toast");
-        t.textContent = msg;
-        t.classList.add("show");
-        setTimeout(() => t.classList.remove("show"), 1800);
-      }
+    const BUILTIN_CLIPARTS = [
+      // 1. Wärmepumpen (11)
+      { id: 'vitocal-252-a-13kw', cat: 'wp', label: 'Vitocal 252-A 13 kW', w: 200, h: 200, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 216 216">${towerRedAbove(2,2,68,210)}${oduDarkVertical(86,64,126,148,true)}</svg>` },
+      { id: 'vitocal-252-a-8kw', cat: 'wp', label: 'Vitocal 252-A 8 kW', w: 200, h: 200, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 216 216">${towerRedAbove(2,2,68,210)}${oduDarkVertical(86,118,126,94,false)}</svg>` },
+      { id: 'vitocal-250-ah', cat: 'wp', label: 'Vitocal 250-AH', w: 200, h: 210, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 216 228">
+          <rect x="2" y="4" width="68" height="106" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+          <rect x="2" y="90" width="68" height="20" fill="#1E2226"/>
+          <rect x="2" y="88" width="68" height="2.4" fill="#E63222"/>
+          <rect x="28" y="98" width="16" height="2.2" rx="1" fill="#E2E8F0"/>
+          ${oduDarkVertical(86,76,126,148,true)}
+        </svg>` },
+      { id: 'vitocal-151-a', cat: 'wp', label: 'Vitocal 151-A', w: 200, h: 200, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 216 216">${towerRedAbove(2,2,68,210)}${oduSplitTwoTone(86,64,126,148)}</svg>` },
+      { id: 'vitocal-200-s', cat: 'wp', label: 'Vitocal 200-S', w: 195, h: 210, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 204 228">
+          <rect x="2" y="4" width="56" height="98" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5"/>
+          <line x1="2" y1="86" x2="58" y2="86" stroke="#94A3B8" stroke-width="1"/>
+          <rect x="10" y="87" width="40" height="14" rx="1" fill="#1E2226"/>
+          <rect x="23" y="81" width="14" height="2" rx="1" fill="#475569"/>
+          ${oduSplitTwoTone(74,76,126,148)}
+        </svg>` },
+      { id: 'vitocal-262-a-t2w', cat: 'wp', label: 'Vitocal 262-A T2W', w: 135, h: 110, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 120 96">
+          <rect x="18" y="4" width="24" height="10" rx="3" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+          <rect x="78" y="4" width="24" height="10" rx="3" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+          <rect x="6" y="13" width="108" height="76" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="40" y="50" width="40" height="24" rx="1.5" fill="#1E2226"/>
+          <rect x="40" y="48.5" width="40" height="2.4" fill="#E63222"/>
+          <rect x="52" y="54" width="16" height="2" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitocal-300-g', cat: 'wp', label: 'Vitocal 300-G', w: 120, h: 150, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 126">
+          <rect x="31" y="4" width="38" height="14" rx="1.5" fill="#1E2226"/>
+          <rect x="42" y="9.5" width="16" height="2.5" rx="1" fill="#E2E8F0"/>
+          <rect x="6" y="18" width="88" height="100" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="12" y="118" width="14" height="5" rx="1" fill="#1E2226"/>
+          <rect x="74" y="118" width="14" height="5" rx="1" fill="#1E2226"/>
+        </svg>` },
+      { id: 'vitocal-262-a', cat: 'wp', label: 'Vitocal 262-A', w: 110, h: 215, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 216">
+          <rect x="8" y="208" width="84" height="5" rx="2" fill="#1C2024"/>
+          <path d="M6,12 Q50,3 94,12 L94,208 L6,208 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="6" y1="18" x2="94" y2="18" stroke="#CBD5E1" stroke-width="1.2"/>
+          <line x1="32" y1="10" x2="32" y2="208" stroke="#94A3B8" stroke-width="1.2"/>
+          <line x1="68" y1="10" x2="68" y2="208" stroke="#94A3B8" stroke-width="1.2"/>
+          <rect x="32" y="48" width="36" height="20" fill="#1E2226"/>
+          <rect x="32" y="46" width="36" height="2.4" fill="#E63222"/>
+          <rect x="43" y="61" width="14" height="2" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitocal-222-s-14-7kw', cat: 'wp', label: 'Vitocal 222-S 14,7 kW', w: 200, h: 200, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 216 216">${towerSilverBand(2,2,68,210)}${oduSplitTwoTone(86,64,126,148)}</svg>` },
+      { id: 'vitocal-300-g-ie-compact', cat: 'wp', label: 'Vitocal 300-G IE Compact', w: 100, h: 215, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 92 216">
+          <rect x="10" y="209" width="72" height="5" rx="1" fill="#1E2226"/>
+          <rect x="8" y="4" width="76" height="205" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="8" y="42" width="76" height="24" fill="#23282E"/>
+          <rect x="30" y="47" width="32" height="14" rx="1" fill="#3B424A"/>
+        </svg>` },
+      { id: 'vitocal-300-g-ie', cat: 'wp', label: 'Vitocal 300-G IE', w: 190, h: 170, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 180 160">
+          <rect x="12" y="150" width="14" height="5" rx="1" fill="#1E2226"/>
+          <rect x="74" y="150" width="14" height="5" rx="1" fill="#1E2226"/>
+          <rect x="6" y="46" width="88" height="104" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="42" y="54" width="16" height="2.4" rx="1" fill="#334155"/>
+          <rect x="116" y="8" width="56" height="56" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+          <rect x="116" y="8" width="56" height="18" fill="#23282E"/>
+          <rect x="131" y="11" width="26" height="12" rx="1" fill="#3B424A"/>
+        </svg>` },
 
-      function resizeCanvas() {
-        const snapshot = canvas.toDataURL();
-        const rect = stage.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        preview.width = rect.width * dpr;
-        preview.height = rect.height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // 2. IDU / ODU (7)
+      { id: 'head-unit-ie', cat: 'idu_odu', label: 'Head Unit IE', w: 135, h: 86, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 120 76">
+          <rect x="96" y="16" width="18" height="44" rx="2" fill="#4B5563"/>
+          <rect x="6" y="10" width="96" height="56" rx="2" fill="#1E2226" stroke="#0F172A" stroke-width="1.5"/>
+          <rect x="18" y="20" width="72" height="36" rx="2" fill="#333A42"/>
+          <rect x="46" y="13" width="16" height="2.2" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'idu-comfort-and-modular', cat: 'idu_odu', label: 'IDU Comfort & Modular', w: 115, h: 175, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 92 140">
+          <rect x="8" y="6" width="76" height="128" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="8" y="106" width="76" height="28" fill="#23282E"/>
+          <rect x="28" y="112" width="36" height="16" rx="1" fill="#3B424A"/>
+        </svg>` },
+      { id: 'idu-compact', cat: 'idu_odu', label: 'IDU Compact', w: 100, h: 215, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 88 214">
+          <rect x="10" y="207" width="68" height="5" rx="1" fill="#1E2226"/>
+          <rect x="8" y="4" width="72" height="203" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="8" y="38" width="72" height="24" fill="#23282E"/>
+          <rect x="28" y="43" width="32" height="14" rx="1" fill="#3B424A"/>
+        </svg>` },
+      { id: 'idu-controller', cat: 'idu_odu', label: 'IDU Controller', w: 110, h: 110, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 96 96">
+          <rect x="10" y="10" width="76" height="76" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="10" y="10" width="76" height="28" fill="#23282E"/>
+          <rect x="30" y="16" width="36" height="16" rx="1" fill="#3B424A"/>
+        </svg>` },
+      { id: 'idu-hybrid', cat: 'idu_odu', label: 'IDU Hybrid', w: 130, h: 170, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 108 140">
+          <rect x="8" y="6" width="92" height="128" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="8" y="104" width="92" height="30" fill="#23282E"/>
+          <rect x="34" y="111" width="40" height="16" rx="1" fill="#3B424A"/>
+        </svg>` },
+      { id: 'odu-200-A-ie-l', cat: 'idu_odu', label: 'ODU 200-A IE L', w: 175, h: 168, preserve: true, svg: odu200IE(152, 146) },
+      { id: 'odu-200-A-ie', cat: 'idu_odu', label: 'ODU 200-A IE', w: 175, h: 136, preserve: true, svg: odu200IE(152, 114) },
 
-        if (snapshot && pages[currentPage] !== null) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
-          img.src = snapshot;
-        }
-      }
+      // 3. Kessel & Hybrid (6)
+      { id: 'vitocrossal-200-c12', cat: 'kessel', label: 'Vitocrossal 200 CI2', w: 130, h: 205, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 184">
+          <rect x="10" y="175" width="96" height="6" rx="1" fill="#1C2024"/>
+          <rect x="6" y="6" width="104" height="169" rx="1.5" fill="#4C5259" stroke="#334155" stroke-width="1.6"/>
+          <rect x="6" y="6" width="104" height="22" fill="#1E2226"/>
+          <rect x="6" y="28" width="104" height="3" fill="#E63222"/>
+          <rect x="48" y="14" width="20" height="2.6" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitocrossal-CIx-du', cat: 'kessel', label: 'Vitocrossal CIx DU', w: 120, h: 220, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 218">
+          <rect x="10" y="209" width="96" height="6" rx="1" fill="#1C2024"/>
+          <rect x="6" y="6" width="104" height="203" rx="1.5" fill="#4C5259" stroke="#334155" stroke-width="1.6"/>
+          <rect x="6" y="50" width="104" height="22" fill="#1E2226"/>
+          <rect x="6" y="72" width="104" height="3" fill="#E63222"/>
+          <rect x="48" y="58" width="20" height="2.6" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitodens-xxx-wh', cat: 'kessel', label: 'Vitodens Wandgerät', w: 115, h: 168, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 92 136">
+          <rect x="6" y="6" width="80" height="124" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="6" y="102" width="80" height="28" fill="#1E2226"/>
+          <rect x="6" y="99" width="80" height="3" fill="#E63222"/>
+          <rect x="38" y="112" width="16" height="2.2" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitoladens-300-c-vitocell', cat: 'kessel', label: 'Vitoladens 300-C + Vitocell', w: 128, h: 212, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 196">
+          <rect x="12" y="6" width="28" height="28" rx="3" fill="#3B424A"/>
+          <circle cx="30" cy="16" r="6" fill="#64748B"/>
+          <rect x="42" y="22" width="32" height="12" rx="1" fill="#1E2226"/>
+          <rect x="51" y="26.5" width="14" height="2.2" rx="1" fill="#E2E8F0"/>
+          <rect x="8" y="34" width="100" height="90" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="8" y="128" width="100" height="62" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+        </svg>` },
+      { id: 'vitoladens-300-c', cat: 'kessel', label: 'Vitoladens 300-C', w: 128, h: 170, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 154">
+          <rect x="12" y="6" width="28" height="28" rx="3" fill="#3B424A"/>
+          <circle cx="30" cy="16" r="6" fill="#64748B"/>
+          <rect x="42" y="22" width="32" height="12" rx="1" fill="#1E2226"/>
+          <rect x="51" y="26.5" width="14" height="2.2" rx="1" fill="#E2E8F0"/>
+          <rect x="8" y="34" width="100" height="90" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="14" y="124" width="88" height="24" fill="#1E2226"/>
+        </svg>` },
+      { id: 'vitovalor-pa2', cat: 'kessel', label: 'Vitovalor PA2', w: 118, h: 218, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 108 214">
+          <rect x="10" y="206" width="88" height="5" rx="1" fill="#1C2024"/>
+          <rect x="6" y="4" width="96" height="202" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="6" y="34" width="96" height="28" fill="#1E2226"/>
+          <rect x="6" y="62" width="96" height="3" fill="#E63222"/>
+          <rect x="45" y="45" width="18" height="2.4" rx="1" fill="#E2E8F0"/>
+        </svg>` },
 
-      function saveCurrentPageState() {
-        pages[currentPage] = canvas.toDataURL();
-      }
+      // 4. Lüftung (4)
+      { id: 'vitoair-ct', cat: 'lueftung', label: 'Vitoair CT', w: 136, h: 132, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 120 116">
+          <rect x="20" y="4" width="24" height="9" rx="1" fill="#1E2226"/>
+          <rect x="76" y="4" width="24" height="9" rx="1" fill="#1E2226"/>
+          <rect x="8" y="12" width="104" height="94" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="80" x2="112" y2="80" stroke="#94A3B8" stroke-width="1.2"/>
+          <rect x="48" y="85" width="24" height="2.5" rx="1" fill="#334155"/>
+          <path d="M60 92v8m-3-3l3 3 3-3" stroke="#64748B" stroke-width="1.5" fill="none"/>
+          <rect x="14" y="106" width="8" height="4" fill="#1E2226"/>
+          <rect x="40" y="106" width="8" height="4" fill="#1E2226"/>
+        </svg>` },
+      { id: 'vitoair-fs', cat: 'lueftung', label: 'Vitoair FS', w: 130, h: 205, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 184">
+          <rect x="18" y="4" width="22" height="9" rx="1" fill="#1E2226"/>
+          <rect x="76" y="4" width="22" height="9" rx="1" fill="#1E2226"/>
+          <rect x="18" y="171" width="22" height="9" rx="1" fill="#1E2226"/>
+          <rect x="76" y="171" width="22" height="9" rx="1" fill="#1E2226"/>
+          <rect x="8" y="12" width="100" height="160" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="64" x2="108" y2="64" stroke="#94A3B8" stroke-width="1.2"/>
+          <line x1="8" y1="120" x2="108" y2="120" stroke="#94A3B8" stroke-width="1.2"/>
+          <rect x="46" y="34" width="24" height="2.6" rx="1" fill="#334155"/>
+        </svg>` },
+      { id: 'vitovent-200-c', cat: 'lueftung', label: 'Vitovent 200-C', w: 118, h: 194, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 166">
+          <rect x="20" y="4" width="20" height="9" rx="1" fill="#1E2226"/>
+          <rect x="60" y="4" width="20" height="9" rx="1" fill="#1E2226"/>
+          <rect x="6" y="16" width="88" height="134" rx="2" fill="#2A3138"/>
+          <rect x="12" y="12" width="76" height="146" rx="2" fill="#384048" stroke="#1E2226" stroke-width="1.5"/>
+          <rect x="40" y="24" width="20" height="2.5" rx="1" fill="#E2E8F0"/>
+        </svg>` },
+      { id: 'vitovent-300w', cat: 'lueftung', label: 'Vitovent 300-W', w: 132, h: 128, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 110 106">
+          <rect x="8" y="8" width="94" height="90" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="62" x2="102" y2="62" stroke="#94A3B8" stroke-width="1.3"/>
+          <rect x="44" y="20" width="22" height="2.6" rx="1" fill="#334155"/>
+        </svg>` },
 
-      function pushUndo() {
-        undoStack.push(canvas.toDataURL());
-        if (undoStack.length > 20) undoStack.shift();
-      }
+      // 5. Speicher & Wasser (4)
+      { id: 'vitocell-100-w', cat: 'speicher', label: 'Vitocell 100-W', w: 108, h: 214, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 206">
+          <path d="M8,198 Q50,204 92,198 L92,193 L8,193 Z" fill="#1E2226"/>
+          <path d="M8,10 Q50,4 92,10 L92,196 L8,196 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="16" x2="92" y2="16" stroke="#CBD5E1" stroke-width="1.2"/>
+          <rect x="40" y="10" width="20" height="2.4" rx="1" fill="#334155"/>
+          <circle cx="50" cy="120" r="14" fill="none" stroke="#94A3B8" stroke-width="1.6"/>
+          <circle cx="50" cy="158" r="14" fill="none" stroke="#94A3B8" stroke-width="1.6"/>
+        </svg>` },
+      { id: 'vitocell-120-E', cat: 'speicher', label: 'Vitocell 120-E', w: 118, h: 218, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 112 214">
+          <path d="M8,206 Q56,212 104,206 L104,201 L8,201 Z" fill="#1E2226"/>
+          <path d="M8,10 Q56,3 104,10 L104,204 L8,204 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="47" y="6" width="18" height="200" fill="#1E2226"/>
+          <rect x="50" y="12" width="12" height="1.8" rx="0.9" fill="#E2E8F0"/>
+          <circle cx="56" cy="64" r="4" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+          <circle cx="56" cy="76" r="4" fill="none" stroke="#94A3B8" stroke-width="1.2"/>
+        </svg>` },
+      { id: 'vitocell-modular', cat: 'speicher', label: 'Vitocell Modular', w: 108, h: 220, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 218">
+          <rect x="10" y="210" width="80" height="5" rx="1.5" fill="#1E2226"/>
+          <path d="M8,10 Q50,4 92,10 L92,210 L8,210 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="68" x2="92" y2="68" stroke="#94A3B8" stroke-width="1.4"/>
+          <circle cx="50" cy="38" r="10" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+          <rect x="41" y="74" width="18" height="2.4" rx="1" fill="#334155"/>
+          <circle cx="50" cy="112" r="11" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+          <circle cx="50" cy="176" r="16" fill="none" stroke="#94A3B8" stroke-width="1.5"/>
+        </svg>` },
+      { id: 'vitoset-aqua', cat: 'speicher', label: 'Vitoset Aqua', w: 108, h: 146, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 96 132">
+          <rect x="8" y="6" width="80" height="120" rx="30" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="12" y="10" width="72" height="112" rx="26" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="12" y="34" width="72" height="28" rx="4" fill="#1E2226"/>
+          <rect x="12" y="61" width="72" height="2.8" fill="#E63222"/>
+          <rect x="40" y="42" width="16" height="2" rx="1" fill="#E2E8F0"/>
+        </svg>` },
 
-      function loadPage(index) {
-        currentPage = index;
-        undoStack = [];
-        const rect = stage.getBoundingClientRect();
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        pctx.clearRect(0, 0, rect.width, rect.height);
-
-        if (pages[currentPage]) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
-          img.src = pages[currentPage];
-        }
-        document.getElementById("page-label").textContent = "Blatt " + (currentPage + 1) + " / " + pages.length;
-      }
-
-      function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top
-        };
-      }
-
-      function startDraw(e) {
-        if (e.button !== undefined && e.button !== 0) return;
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
-        pushUndo();
-        isDrawing = true;
-        const pos = getPos(e);
-        startX = lastX = pos.x;
-        startY = lastY = pos.y;
-
-        if (tool === "pen" || tool === "marker" || tool === "eraser") {
-          ctx.beginPath();
-          ctx.moveTo(pos.x, pos.y);
-          ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
-          applyStrokeStyle(ctx);
-          ctx.stroke();
-        }
-      }
-
-      function applyStrokeStyle(targetCtx) {
-        targetCtx.lineCap = "round";
-        targetCtx.lineJoin = "round";
-        if (tool === "eraser") {
-          targetCtx.globalCompositeOperation = "destination-out";
-          targetCtx.globalAlpha = 1;
-          targetCtx.lineWidth = lineWidth * 4;
-        } else if (tool === "marker") {
-          targetCtx.globalCompositeOperation = "source-over";
-          targetCtx.globalAlpha = 0.35;
-          targetCtx.strokeStyle = color;
-          targetCtx.lineWidth = lineWidth * 3.2;
-        } else {
-          targetCtx.globalCompositeOperation = "source-over";
-          targetCtx.globalAlpha = 1;
-          targetCtx.strokeStyle = color;
-          targetCtx.lineWidth = lineWidth;
-        }
-      }
-
-      function moveDraw(e) {
-        if (!isDrawing) return;
-        e.preventDefault();
-        const pos = getPos(e);
-
-        if (tool === "pen" || tool === "marker" || tool === "eraser") {
-          applyStrokeStyle(ctx);
-          ctx.beginPath();
-          ctx.moveTo(lastX, lastY);
-          ctx.lineTo(pos.x, pos.y);
-          ctx.stroke();
-          lastX = pos.x;
-          lastY = pos.y;
-        } else {
-          const rect = stage.getBoundingClientRect();
-          pctx.clearRect(0, 0, rect.width, rect.height);
-          applyStrokeStyle(pctx);
-          drawShape(pctx, startX, startY, pos.x, pos.y);
-        }
-      }
-
-      function drawShape(targetCtx, x0, y0, x1, y1) {
-        targetCtx.beginPath();
-        if (tool === "line") {
-          targetCtx.moveTo(x0, y0);
-          targetCtx.lineTo(x1, y1);
-        } else if (tool === "rect") {
-          targetCtx.rect(x0, y0, x1 - x0, y1 - y0);
-        } else if (tool === "circle") {
-          const rx = Math.abs(x1 - x0) / 2;
-          const ry = Math.abs(y1 - y0) / 2;
-          const cx = Math.min(x0, x1) + rx;
-          const cy = Math.min(y0, y1) + ry;
-          targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        }
-        targetCtx.stroke();
-      }
-
-      function endDraw(e) {
-        if (!isDrawing) return;
-        isDrawing = false;
-        const pos = getPos(e);
-        const rect = stage.getBoundingClientRect();
-
-        if (tool === "line" || tool === "rect" || tool === "circle") {
-          pctx.clearRect(0, 0, rect.width, rect.height);
-          applyStrokeStyle(ctx);
-          drawShape(ctx, startX, startY, pos.x, pos.y);
-        }
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
-        saveCurrentPageState();
-      }
-
-      canvas.addEventListener("pointerdown", startDraw);
-      canvas.addEventListener("pointermove", moveDraw);
-      canvas.addEventListener("pointerup", endDraw);
-      canvas.addEventListener("pointercancel", endDraw);
-
-      // Werkzeuge
-      document.querySelectorAll(".tool-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tool-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          tool = btn.dataset.tool;
-        });
-      });
-
-      // Farben
-      document.querySelectorAll(".color-dot").forEach(dot => {
-        dot.addEventListener("click", () => {
-          document.querySelectorAll(".color-dot").forEach(d => d.classList.remove("active"));
-          dot.classList.add("active");
-          color = dot.dataset.color;
-          if (tool === "eraser") {
-            document.querySelector('[data-tool="pen"]').click();
+      // 6. PV & Wallbox (5)
+      { id: 'sw_charging-station-2024', cat: 'pv_wallbox', label: 'Ladestation 2024', w: 122, h: 164, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 156">
+          <path d="M36,44 Q12,92 34,132" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M80,44 Q108,92 80,136 Q66,146 60,126" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M32,12 Q58,8 84,12 Q92,58 84,104 Q58,108 32,104 Q24,58 32,12 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <circle cx="72" cy="28" r="5" fill="none" stroke="#94A3B8" stroke-width="2"/>
+          <path d="M44,44 Q58,40 72,44 L72,78 Q58,92 44,78 Z" fill="#1E2226"/>
+          <rect x="44" y="68" width="28" height="2.2" fill="#E2E8F0"/>
+          <rect x="51" y="57" width="14" height="2" rx="1" fill="#FFFFFF"/>
+          <rect x="26" y="122" width="14" height="22" rx="3" transform="rotate(-22 33 133)" fill="#1E2226"/>
+        </svg>` },
+      { id: 'sw_charging-station-2025', cat: 'pv_wallbox', label: 'Ladestation 2025', w: 122, h: 164, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 156">
+          <path d="M36,44 Q12,92 34,132" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M80,44 Q108,92 80,136 Q66,146 60,126" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M34,14 Q58,10 82,14 Q94,60 80,104 Q58,108 36,104 Q22,60 34,14 Z" fill="#4B525A" stroke="#1E2226" stroke-width="1.8"/>
+          <rect x="52" y="34" width="12" height="32" rx="4" fill="#1E2226" stroke="#FFFFFF" stroke-width="1.8"/>
+          <rect x="26" y="122" width="14" height="22" rx="3" transform="rotate(-22 33 133)" fill="#1E2226"/>
+        </svg>` },
+      { id: 'sw_solar-panel', cat: 'pv_wallbox', label: 'PV-Modul', w: 138, h: 204, preserve: true,
+        svg: (() => {
+          let cells = '';
+          for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+            const cx = 10 + c * 28, cy = 10 + r * 29;
+            cells += `<rect x="${cx}" y="${cy}" width="25" height="26" rx="2.5" fill="#333B44"/>
+                      <line x1="${cx+8}" y1="${cy}" x2="${cx+8}" y2="${cy+26}" stroke="#94A3B8" stroke-width="0.6" opacity="0.65"/>
+                      <line x1="${cx+17}" y1="${cy}" x2="${cx+17}" y2="${cy+26}" stroke="#94A3B8" stroke-width="0.6" opacity="0.65"/>`;
           }
-        });
-      });
+          return `<svg ${NS} viewBox="0 0 128 190">
+            <rect x="3" y="3" width="122" height="184" rx="2" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+            <rect x="7" y="7" width="114" height="176" fill="#475569"/>
+            ${cells}
+          </svg>`;
+        })() },
+      { id: 'vestel-wallbox', cat: 'pv_wallbox', label: 'Vestel Wallbox', w: 112, h: 152, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 138">
+          <path d="M84,64 Q96,120 68,128 Q48,132 50,92" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="16" y="10" width="68" height="102" rx="34" fill="#4B525A" stroke="#1E2226" stroke-width="2"/>
+          <rect x="42" y="22" width="16" height="2.4" rx="1" fill="#E2E8F0"/>
+          <rect x="36" y="32" width="28" height="16" rx="3" fill="#1E2226"/>
+          <circle cx="50" cy="80" r="19" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+          <circle cx="50" cy="80" r="11" fill="#1E2226"/>
+        </svg>` },
+      { id: 'vitocharge-vx3', cat: 'pv_wallbox', label: 'Vitocharge VX3', w: 112, h: 220, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 104 216">
+          <rect x="6" y="4" width="92" height="206" rx="1.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="6" y="54" width="92" height="24" fill="#1E2226"/>
+          <rect x="6" y="51.5" width="92" height="2.8" fill="#E63222"/>
+          <rect x="43" y="64" width="18" height="2.2" rx="1" fill="#E2E8F0"/>
+          <line x1="6" y1="138" x2="98" y2="138" stroke="#94A3B8" stroke-width="1.4"/>
+        </svg>` },
 
-      // Strichstärken
-      document.querySelectorAll(".size-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          lineWidth = Number(btn.dataset.size);
-        });
-      });
+      // 7. Regelung (5)
+      { id: 'climate-sensor', cat: 'regelung', label: 'Klimasensor', w: 96, h: 96, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 90 90">
+          <rect x="8" y="8" width="74" height="74" rx="12" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <polygon points="39,22 45,26 39,30" fill="#475569"/>
+          <polygon points="51,22 45,26 51,30" fill="#475569"/>
+          <rect x="52" y="68" width="18" height="2.8" rx="1" fill="#334155"/>
+        </svg>` },
+      { id: 'solar-log-base-vi', cat: 'regelung', label: 'Solar-Log Base Vi', w: 100, h: 146, preserve: true,
+        svg: (() => {
+          let vents = '';
+          for (let i = 0; i < 8; i++) vents += `<rect x="${12 + i*8.5}" y="12" width="4.5" height="20" rx="1" fill="#94A3B8"/>`;
+          return `<svg ${NS} viewBox="0 0 88 128">
+            <rect x="4" y="4" width="80" height="120" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+            ${vents}
+            <rect x="8" y="40" width="72" height="58" fill="#525B64"/>
+            <line x1="4" y1="104" x2="84" y2="104" stroke="#94A3B8" stroke-width="1.4"/>
+          </svg>`;
+        })() },
+      { id: 'vitotrol-100-e', cat: 'regelung', label: 'Vitotrol 100-E', w: 112, h: 104, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 94">
+          <rect x="6" y="6" width="88" height="82" rx="4" fill="#1E2226" stroke="#334155" stroke-width="1.6"/>
+          <rect x="22" y="24" width="56" height="36" rx="2" fill="#333A42"/>
+          <rect x="42" y="13" width="16" height="2.2" rx="1" fill="#E2E8F0"/>
+          <rect x="6" y="72" width="88" height="16" rx="1" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+          <text x="50" y="83" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#334155">≡  −  +  OK  ←  ?</text>
+        </svg>` },
+      { id: 'vitotrol-200-e', cat: 'regelung', label: 'Vitotrol 200-E', w: 128, h: 86, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 116 78">
+          <rect x="6" y="6" width="104" height="66" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="16" y="16" width="54" height="36" rx="2" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+          <circle cx="88" cy="34" r="14" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+          <circle cx="88" cy="34" r="4" fill="#94A3B8"/>
+          <line x1="6" y1="60" x2="110" y2="60" stroke="#CBD5E1" stroke-width="1.2"/>
+          <rect x="48" y="64.5" width="20" height="2.4" rx="1" fill="#334155"/>
+        </svg>` },
+      { id: 'vitotrol-300-e', cat: 'regelung', label: 'Vitotrol 300-E', w: 110, h: 110, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 100">
+          <rect x="6" y="6" width="88" height="88" rx="14" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <circle cx="50" cy="50" r="24" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="19" fill="none" stroke="#CBD5E1" stroke-width="1"/>
+          <path d="M47,16l3-3 3,3M47,84l3,3 3-3M16,47l-3,3 3,3M84,47l3,3-3,3" stroke="#64748B" stroke-width="1.4" fill="none"/>
+          <circle cx="19" cy="81" r="3" fill="none" stroke="#64748B" stroke-width="1.3"/>
+          <circle cx="28" cy="81" r="3" fill="none" stroke="#64748B" stroke-width="1.3"/>
+          <rect x="64" y="79.5" width="18" height="2.4" rx="1" fill="#334155"/>
+        </svg>` },
 
-      // Seitensteuerung
-      document.getElementById("prev-page-btn").addEventListener("click", () => {
-        saveCurrentPageState();
-        if (currentPage > 0) loadPage(currentPage - 1);
-      });
-      document.getElementById("next-page-btn").addEventListener("click", () => {
-        saveCurrentPageState();
-        if (currentPage < pages.length - 1) loadPage(currentPage + 1);
-      });
-      document.getElementById("new-page-btn").addEventListener("click", () => {
-        saveCurrentPageState();
-        pages.push(null);
-        loadPage(pages.length - 1);
-        showToast("Neues Blatt erstellt");
-      });
+      // 8. Zubehör (8)
+      { id: '3rd-party-immersion-heater', cat: 'zubehoer', label: 'Heizstab', w: 62, h: 184, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 56 172">
+          <path d="M23,54 V148 C23,164 33,164 33,148 V54" fill="none" stroke="#1E2226" stroke-width="5" stroke-linecap="round"/>
+          <rect x="12" y="8" width="32" height="36" rx="4" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="18" y="44" width="20" height="10" rx="1" fill="#94A3B8"/>
+        </svg>` },
+      { id: 'billing-meter', cat: 'zubehoer', label: 'Abrechnungszähler', w: 102, h: 152, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 92 138">
+          <rect x="8" y="6" width="76" height="126" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="8" y1="16" x2="84" y2="16" stroke="#94A3B8" stroke-width="1.2"/>
+          <rect x="14" y="34" width="64" height="20" rx="4" fill="#94A3B8"/>
+          <line x1="8" y1="86" x2="84" y2="86" stroke="#CBD5E1" stroke-width="1.2"/>
+        </svg>` },
+      { id: 'mypv-ac-thor-9s', cat: 'zubehoer', label: 'my-PV AC•THOR 9s', w: 106, h: 146, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 96 132">
+          <rect x="6" y="6" width="84" height="120" rx="2" fill="#E2E1DF" stroke="#64748B" stroke-width="1.8"/>
+          <line x1="14" y1="6" x2="14" y2="126" stroke="#CBD5E1" stroke-width="1.6"/>
+          <line x1="82" y1="6" x2="82" y2="126" stroke="#CBD5E1" stroke-width="1.6"/>
+          <rect x="24" y="32" width="48" height="28" rx="2" fill="#525B64"/>
+        </svg>` },
+      { id: 'powergrid-meter', cat: 'zubehoer', label: 'Netz- / Stromzähler', w: 136, h: 90, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 124 80">
+          <rect x="6" y="8" width="112" height="64" rx="2" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="6" y="16" width="112" height="32" fill="#94A3B8"/>
+          <rect x="12" y="21" width="16" height="22" fill="#FFFFFF"/><text x="20" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#1E293B">0</text>
+          <rect x="30" y="21" width="16" height="22" fill="#FFFFFF"/><text x="38" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#1E293B">0</text>
+          <rect x="48" y="21" width="16" height="22" fill="#FFFFFF"/><text x="56" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#1E293B">3</text>
+          <rect x="66" y="21" width="16" height="22" fill="#FFFFFF"/><text x="74" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#1E293B">4</text>
+          <rect x="84" y="21" width="16" height="22" fill="#FFFFFF"/><text x="92" y="37" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#1E293B">5</text>
+          <circle cx="103" cy="40" r="1.8" fill="#1E293B"/>
+          <rect x="106" y="21" width="10" height="22" fill="#1E2226"/><text x="111" y="37" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#FFFFFF">7</text>
+        </svg>` },
+      { id: 'router', cat: 'zubehoer', label: 'Router', w: 136, h: 86, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 120 76">
+          <line x1="26" y1="8" x2="26" y2="44" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+          <line x1="94" y1="8" x2="94" y2="44" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
+          <rect x="10" y="42" width="100" height="24" rx="12" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+          <path d="M26,56 a6,6 0 0 1 8,0 m-2,3 a3,3 0 0 1 4,0" stroke="#475569" stroke-width="1.6" fill="none"/>
+          <rect x="46" y="52.5" width="9" height="3" rx="1.5" fill="#64748B"/>
+          <rect x="59" y="52.5" width="9" height="3" rx="1.5" fill="#64748B"/>
+          <rect x="72" y="52.5" width="9" height="3" rx="1.5" fill="#64748B"/>
+          <rect x="85" y="52.5" width="9" height="3" rx="1.5" fill="#64748B"/>
+        </svg>` },
+      { id: 'sw_3rd-party-inverter', cat: 'zubehoer', label: 'Fremd-Wechselrichter', w: 118, h: 118, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 100">
+          <rect x="8" y="8" width="84" height="84" rx="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="34" y="34" width="32" height="32" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+          <line x1="34" y1="66" x2="66" y2="34" stroke="#94A3B8" stroke-width="1.6"/>
+          <text x="41" y="48" font-family="sans-serif" font-size="14" font-weight="700" fill="#334155">~</text>
+          <text x="51" y="61" font-family="sans-serif" font-size="12" font-weight="700" fill="#334155">=</text>
+          <circle cx="64" cy="80" r="2.8" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+          <circle cx="73" cy="80" r="2.8" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+          <circle cx="82" cy="80" r="2.8" fill="none" stroke="#94A3B8" stroke-width="1.4"/>
+        </svg>` },
+      { id: 'thubra-etherm-c9plus', cat: 'zubehoer', label: 'Thubra eTherm C9+', w: 112, h: 164, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 100 150">
+          <rect x="44" y="6" width="12" height="12" rx="1" fill="#CBD5E1" stroke="#64748B" stroke-width="1.4"/>
+          <rect x="44" y="132" width="12" height="12" rx="1" fill="#CBD5E1" stroke="#64748B" stroke-width="1.4"/>
+          <path d="M12,24 Q50,14 88,24 L88,126 Q50,136 12,126 Z" fill="#E2E1DF" stroke="#64748B" stroke-width="1.8"/>
+          <rect x="22" y="44" width="24" height="24" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+          <rect x="26" y="48" width="16" height="12" rx="1" fill="#525B64"/>
+        </svg>` },
+      { id: 'wallbox-3rd-party', cat: 'zubehoer', label: 'Fremd-Wallbox', w: 120, h: 162, preserve: true,
+        svg: `<svg ${NS} viewBox="0 0 112 150">
+          <path d="M26,44 Q4,94 26,128 Q48,142 54,114" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M86,44 Q106,92 84,126" fill="none" stroke="#1E2226" stroke-width="5.5" stroke-linecap="round"/>
+          <rect x="22" y="10" width="68" height="104" rx="24" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+          <rect x="26" y="14" width="60" height="96" rx="20" fill="none" stroke="#CBD5E1" stroke-width="1.4"/>
+          <rect x="38" y="34" width="10" height="3" rx="1.5" fill="#475569"/>
+          <rect x="51" y="34" width="10" height="3" rx="1.5" fill="#94A3B8"/>
+          <rect x="64" y="34" width="10" height="3" rx="1.5" fill="#CBD5E1"/>
+          <rect x="74" y="114" width="14" height="22" rx="3" transform="rotate(24 81 125)" fill="#1E2226"/>
+        </svg>` },
 
-      // Raster wechseln
-      document.getElementById("grid-btn").addEventListener("click", () => {
-        stage.classList.remove("grid-dots", "grid-lines");
-        gridMode = (gridMode + 1) % 3;
-        if (gridClasses[gridMode]) stage.classList.add(gridClasses[gridMode]);
-      });
+      // 9. Apps & Portale (6)
+      { id: 'PartnerPortal', cat: 'apps', label: 'PartnerPortal', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<circle cx="34" cy="34" r="10" fill="#FFFFFF"/><path d="M24,30h24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><path d="M16,68 C16,52 52,52 52,68 Z" fill="#FFFFFF"/><rect x="50" y="48" width="34" height="24" rx="4" fill="#FFFFFF"/><path d="M60,48 V43 C60,40 74,40 74,43 V48" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>`) },
+      { id: 'PartnerShop', cat: 'apps', label: 'PartnerShop', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<path d="M18,24 H27 L34,58 H74 L82,30 H30" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><polygon points="30,30 80,30 73,56 35,56" fill="#FFFFFF"/><circle cx="42" cy="70" r="6" fill="#FFFFFF"/><circle cx="68" cy="70" r="6" fill="#FFFFFF"/>`) },
+      { id: 'ViBooks', cat: 'apps', label: 'ViBooks', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<rect x="18" y="28" width="32" height="44" rx="3" fill="#FFFFFF"/><path d="M50,28 L76,18 V62 L50,72 Z" fill="#FFFFFF" opacity="0.92"/><line x1="25" y1="38" x2="43" y2="38" stroke="#F0380F" stroke-width="2.5"/><line x1="25" y1="46" x2="43" y2="46" stroke="#F0380F" stroke-width="2.5"/><line x1="25" y1="54" x2="40" y2="54" stroke="#F0380F" stroke-width="2.5"/>`) },
+      { id: 'ViCare', cat: 'apps', label: 'ViCare', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<polygon points="50,20 82,42 82,78 18,78 18,42" fill="#FFFFFF"/>`) },
+      { id: 'ViGuide', cat: 'apps', label: 'ViGuide', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<polygon points="33,18 46,27 46,45 20,45 20,27" fill="#FFFFFF"/><polygon points="67,18 80,27 80,45 54,45 54,27" fill="#FFFFFF"/><polygon points="33,55 46,64 46,82 20,82 20,64" fill="#FFFFFF"/><polygon points="67,55 80,64 80,82 54,82 54,64" fill="#FFFFFF"/>`) },
+      { id: 'ViParts', cat: 'apps', label: 'ViParts', w: 100, h: 100, preserve: true,
+        svg: appIcon(`<rect x="26" y="18" width="12" height="22" rx="2" fill="none" stroke="#FFFFFF" stroke-width="3"/><rect x="44" y="18" width="12" height="22" rx="2" fill="#FFFFFF"/><rect x="62" y="18" width="12" height="22" rx="2" fill="none" stroke="#FFFFFF" stroke-width="3"/><path d="M40,42 C32,48 32,64 42,68 V82 H58 V68 C68,64 68,48 60,42 V54 H40 Z" fill="#FFFFFF"/>`) },
 
-      // Dark / Light Mode
-      document.getElementById("theme-btn").addEventListener("click", () => {
-        document.body.classList.toggle("dark-mode");
-      });
+      // 10. Bonus-Kategorie: Flipchart (14 umfärbbare Skizzen-Symbole)
+      { id: 'fc-house', cat: 'flipchart', label: 'Haus', w: 120, h: 120, preserve: false, color: '#1E293B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><polyline points="10 48 50 14 90 48"/><path d="M20 42 V86 H80 V42"/><rect x="43" y="64" width="14" height="22"/></svg>` },
+      { id: 'fc-sun', cat: 'flipchart', label: 'Sonne', w: 110, h: 110, preserve: false, color: '#F59E0B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><circle cx="50" cy="50" r="20" fill="currentColor" fill-opacity="0.22"/><path d="M50,10v10M50,80v10M10,50h10M80,50h10M22,22l7,7M71,71l7,7M78,22l-7,7M29,71l-7,7"/></svg>` },
+      { id: 'fc-bolt', cat: 'flipchart', label: 'Blitz', w: 100, h: 115, preserve: false, color: '#F59E0B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="currentColor"><polygon points="56,8 20,56 48,56 40,92 80,42 52,42"/></svg>` },
+      { id: 'fc-drop', cat: 'flipchart', label: 'Wassertropfen', w: 96, h: 114, preserve: false, color: '#1E73BE',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="5"><path d="M50,10 C50,10 18,48 18,68 A32,32 0 0 0 82,68 C82,48 50,10 50,10 Z"/></svg>` },
+      { id: 'fc-flame', cat: 'flipchart', label: 'Flamme', w: 98, h: 114, preserve: false, color: '#E63222',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M52,12 C64,28 78,42 78,60 A28,28 0 0 1 22,60 C22,46 32,34 38,26 C38,38 46,42 46,42 C46,30 48,20 52,12 Z"/></svg>` },
+      { id: 'fc-snow', cat: 'flipchart', label: 'Schneeflocke', w: 108, h: 108, preserve: false, color: '#1E73BE',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M50,12V88M12,50H88M23,23L77,77M77,23L23,77"/></svg>` },
+      { id: 'fc-thermo', cat: 'flipchart', label: 'Thermometer', w: 92, h: 120, preserve: false, color: '#E63222',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5"><path d="M40 20 A10 10 0 0 1 60 20 V58 A18 18 0 1 1 40 58 Z"/><circle cx="50" cy="72" r="9" fill="currentColor"/><line x1="50" y1="36" x2="50" y2="64" stroke-width="6"/></svg>` },
+      { id: 'fc-radiator', cat: 'flipchart', label: 'Heizkörper', w: 128, h: 96, preserve: false, color: '#E63222',
+        svg: `<svg ${NS} viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="4.5"><rect x="14" y="16" width="10" height="48" rx="4"/><rect x="30" y="16" width="10" height="48" rx="4"/><rect x="46" y="16" width="10" height="48" rx="4"/><rect x="62" y="16" width="10" height="48" rx="4"/><line x1="6" y1="26" x2="84" y2="26"/><line x1="6" y1="54" x2="84" y2="54"/><circle cx="88" cy="26" r="5"/></svg>` },
+      { id: 'fc-floor', cat: 'flipchart', label: 'Fußbodenheizung', w: 132, h: 92, preserve: false, color: '#E63222',
+        svg: `<svg ${NS} viewBox="0 0 100 80" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M12 16 H82 A8 8 0 0 1 82 32 H18 A8 8 0 0 0 18 48 H82 A8 8 0 0 1 82 64 H12"/></svg>` },
+      { id: 'fc-cycle', cat: 'flipchart', label: 'Pfeil-Kreislauf', w: 108, h: 108, preserve: false, color: '#10B981',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"><path d="M22,46 A28,28 0 0 1 74,34"/><polyline points="62,24 76,34 66,46"/><path d="M78,54 A28,28 0 0 1 26,66"/><polyline points="38,76 24,66 34,54"/></svg>` },
+      { id: 'fc-check', cat: 'flipchart', label: 'Häkchen', w: 100, h: 100, preserve: false, color: '#10B981',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"><circle cx="50" cy="50" r="38" fill="currentColor" fill-opacity="0.12"/><polyline points="30 52 44 66 72 34"/></svg>` },
+      { id: 'fc-bulb', cat: 'flipchart', label: 'Glühbirne', w: 96, h: 112, preserve: false, color: '#F59E0B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M36,68 C22,58 20,38 30,24 A26,26 0 0 1 70,24 C80,38 78,58 64,68 Z" fill="currentColor" fill-opacity="0.18"/><line x1="38" y1="76" x2="62" y2="76"/><line x1="42" y1="84" x2="58" y2="84"/></svg>` },
+      { id: 'fc-person', cat: 'flipchart', label: 'Person', w: 96, h: 112, preserve: false, color: '#1E293B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="5"><circle cx="50" cy="28" r="14"/><path d="M22,84 C22,62 78,62 78,84 Z"/></svg>` },
+      { id: 'fc-star', cat: 'flipchart', label: 'Stern', w: 106, h: 106, preserve: false, color: '#F59E0B',
+        svg: `<svg ${NS} viewBox="0 0 100 100" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><polygon points="50,10 62,36 90,39 69,58 75,86 50,72 25,86 31,58 10,39 38,36"/></svg>` }
+    ];
 
-      // Rückgängig
-      document.getElementById("undo-btn").addEventListener("click", () => {
-        if (undoStack.length === 0) return;
-        const prev = undoStack.pop();
-        const rect = stage.getBoundingClientRect();
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        const img = new Image();
-        img.onload = () => {
-          ctx.drawImage(img, 0, 0, rect.width, rect.height);
-          saveCurrentPageState();
+    /* ==========================================================================
+       STATE, AUTOSAVE & EIGENE SVGS
+       ========================================================================== */
+    const STORE_PROJECT = 'flipchart_studio_full_v3';
+    const STORE_CUSTOM = 'flipchart_studio_custom_v3';
+
+    let customCliparts = [];
+    try { customCliparts = JSON.parse(localStorage.getItem(STORE_CUSTOM) || '[]'); } catch (e) {}
+
+    const state = {
+      tool: 'marker',
+      color: '#1A1F24',
+      size: 6,
+      activeCat: 'wp',
+      search: '',
+      selectedId: null,
+      tapOffset: 0,
+      zCounter: 10,
+      pages: [],
+      pageIdx: 0
+    };
+
+    const TOOL_NAMES = {
+      select: 'Auswahl & Verschieben',
+      marker: 'Marker',
+      highlighter: 'Textmarker',
+      arrow: 'Pfeil',
+      line: 'Linie',
+      rect: 'Rechteck',
+      circle: 'Kreis',
+      eraser: 'Radierer'
+    };
+
+    function newPageObj(title, bg = 'dotted') {
+      return { id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, bg, strokes: [], items: [], history: [], redo: [] };
+    }
+
+    function loadAutosave() {
+      try {
+        const raw = localStorage.getItem(STORE_PROJECT);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.pages) && parsed.pages.length) {
+            state.pages = parsed.pages.map(p => ({ ...p, history: [], redo: [] }));
+            state.pageIdx = Math.min(parsed.pageIdx || 0, state.pages.length - 1);
+            return;
+          }
+        }
+      } catch (e) {}
+      state.pages = [newPageObj('Blatt 1', 'dotted')];
+    }
+
+    let saveTimer = null;
+    function scheduleAutosave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          const payload = {
+            pageIdx: state.pageIdx,
+            pages: state.pages.map(p => ({ id: p.id, title: p.title, bg: p.bg, strokes: p.strokes, items: p.items }))
+          };
+          localStorage.setItem(STORE_PROJECT, JSON.stringify(payload));
+        } catch (e) {}
+      }, 280);
+    }
+
+    function saveCustom() {
+      try { localStorage.setItem(STORE_CUSTOM, JSON.stringify(customCliparts)); }
+      catch (e) { showToast('Speicherlimit erreicht – nur für diese Sitzung aktiv'); }
+    }
+
+    loadAutosave();
+    function curPage() { return state.pages[state.pageIdx]; }
+
+    /* ==========================================================================
+       DOM-ELEMENTE & DYNAMISCHES RETINA-CANVAS (ResizeObserver)
+       ========================================================================== */
+    const stage = document.getElementById('stage');
+    const drawCanvas = document.getElementById('drawCanvas');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const previewCtx = previewCanvas.getContext('2d');
+    const objectsLayer = document.getElementById('objectsLayer');
+    const emptyHint = document.getElementById('emptyHint');
+    const itemToolbar = document.getElementById('itemToolbar');
+    const clipartDrawer = document.getElementById('clipartDrawer');
+    const drawerTabs = document.getElementById('drawerTabs');
+    const clipartGrid = document.getElementById('clipartGrid');
+    const dragGhost = document.getElementById('dragGhost');
+    const guide916 = document.getElementById('guide916');
+
+    let canvasW = 1, canvasH = 1, dpr = 1;
+
+    function resizeCanvases() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = Math.max(1, stage.clientWidth);
+      canvasH = Math.max(1, stage.clientHeight);
+      drawCanvas.width = Math.round(canvasW * dpr);
+      drawCanvas.height = Math.round(canvasH * dpr);
+      previewCanvas.width = Math.round(canvasW * dpr);
+      previewCanvas.height = Math.round(canvasH * dpr);
+      drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      previewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvases).observe(stage);
+    }
+    window.addEventListener('resize', resizeCanvases);
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function clientToStage(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    /* ==========================================================================
+       UNDO / REDO
+       ========================================================================== */
+    function pushHistory() {
+      const p = curPage();
+      p.history.push(JSON.stringify({ bg: p.bg, title: p.title, strokes: p.strokes, items: p.items }));
+      if (p.history.length > 40) p.history.shift();
+      p.redo = [];
+      updateUndoBtns();
+    }
+    function undo() {
+      const p = curPage(); if (!p.history.length) return;
+      p.redo.push(JSON.stringify({ bg: p.bg, title: p.title, strokes: p.strokes, items: p.items }));
+      const prev = JSON.parse(p.history.pop());
+      p.bg = prev.bg; p.title = prev.title; p.strokes = prev.strokes; p.items = prev.items;
+      selectItem(null); renderPage(); scheduleAutosave();
+    }
+    function redo() {
+      const p = curPage(); if (!p.redo.length) return;
+      p.history.push(JSON.stringify({ bg: p.bg, title: p.title, strokes: p.strokes, items: p.items }));
+      const next = JSON.parse(p.redo.pop());
+      p.bg = next.bg; p.title = next.title; p.strokes = next.strokes; p.items = next.items;
+      selectItem(null); renderPage(); scheduleAutosave();
+    }
+    function updateUndoBtns() {
+      document.getElementById('btnUndo').disabled = curPage().history.length === 0;
+      document.getElementById('btnRedo').disabled = curPage().redo.length === 0;
+    }
+    function updateEmptyHint() {
+      const p = curPage();
+      emptyHint.classList.toggle('hidden', p.strokes.length > 0 || p.items.length > 0);
+    }
+
+    /* ==========================================================================
+       VEKTOR-ZEICHENENGINE (BÉZIER-GLÄTTUNG, RESIZE-SICHER)
+       ========================================================================== */
+    let drawing = false;
+    let activeStroke = null;
+    let activePid = null;
+
+    function drawStroke(ctx, s) {
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (s.tool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+        ctx.lineWidth = s.size * 3.6;
+      } else if (s.tool === 'highlighter') {
+        ctx.globalCompositeOperation = curPage().bg === 'chalkboard' ? 'source-over' : 'multiply';
+        ctx.globalAlpha = 0.34;
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size * 3.8;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.size;
+      }
+
+      if (['arrow', 'line', 'rect', 'circle'].includes(s.tool)) {
+        const a = s.start, b = s.end;
+        if (!a || !b) { ctx.restore(); return; }
+        ctx.beginPath();
+        if (s.tool === 'line') {
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        } else if (s.tool === 'arrow') {
+          const ang = Math.atan2(b.y - a.y, b.x - a.x);
+          const hl = Math.max(16, s.size * 3);
+          ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - hl * Math.cos(ang - Math.PI / 6), b.y - hl * Math.sin(ang - Math.PI / 6));
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - hl * Math.cos(ang + Math.PI / 6), b.y - hl * Math.sin(ang + Math.PI / 6));
+          ctx.stroke();
+        } else if (s.tool === 'rect') {
+          ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+        } else if (s.tool === 'circle') {
+          ctx.ellipse((a.x + b.x)/2, (a.y + b.y)/2, Math.max(1, Math.abs(b.x - a.x)/2), Math.max(1, Math.abs(b.y - a.y)/2), 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else if (s.points && s.points.length) {
+        const pts = s.points;
+        ctx.beginPath();
+        if (pts.length === 1) {
+          ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+          ctx.fillStyle = ctx.strokeStyle; ctx.fill();
+        } else {
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i].x + pts[i+1].x) / 2;
+            const my = (pts[i].y + pts[i+1].y) / 2;
+            ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+          }
+          ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function redrawCanvas() {
+      drawCtx.clearRect(0, 0, canvasW, canvasH);
+      for (const s of curPage().strokes) drawStroke(drawCtx, s);
+      updateEmptyHint();
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (state.tool === 'select') { selectItem(null); return; }
+      if (drawing) return;
+      e.preventDefault();
+      selectItem(null);
+      closeClipartDrawer();
+      drawing = true;
+      activePid = e.pointerId;
+      drawCanvas.setPointerCapture(e.pointerId);
+      const pt = clientToStage(e.clientX, e.clientY);
+      activeStroke = ['arrow', 'line', 'rect', 'circle'].includes(state.tool)
+        ? { tool: state.tool, color: state.color, size: state.size, start: pt, end: pt }
+        : { tool: state.tool, color: state.color, size: state.size, points: [pt] };
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!drawing || e.pointerId !== activePid || !activeStroke) return;
+      e.preventDefault();
+      const pt = clientToStage(e.clientX, e.clientY);
+      if (['arrow', 'line', 'rect', 'circle'].includes(activeStroke.tool)) {
+        activeStroke.end = pt;
+        previewCtx.clearRect(0, 0, canvasW, canvasH);
+        drawStroke(previewCtx, activeStroke);
+      } else {
+        const last = activeStroke.points[activeStroke.points.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) < 1.5) return;
+        activeStroke.points.push(pt);
+        if (activeStroke.tool === 'eraser') {
+          drawStroke(drawCtx, { tool: 'eraser', size: activeStroke.size, points: [last, pt] });
+        } else {
+          previewCtx.clearRect(0, 0, canvasW, canvasH);
+          drawStroke(previewCtx, activeStroke);
+        }
+      }
+    });
+
+    function endDraw(e) {
+      if (!drawing || (e && e.pointerId !== activePid)) return;
+      drawing = false; activePid = null;
+      previewCtx.clearRect(0, 0, canvasW, canvasH);
+      if (activeStroke) {
+        pushHistory();
+        curPage().strokes.push(activeStroke);
+        redrawCanvas();
+        scheduleAutosave();
+        activeStroke = null;
+      }
+    }
+    drawCanvas.addEventListener('pointerup', endDraw);
+    drawCanvas.addEventListener('pointercancel', endDraw);
+
+    /* ==========================================================================
+       CLIPART-SCHUBLADE, SUCHE, UPLOAD & DRAG-AND-DROP
+       ========================================================================== */
+    function renderTabs() {
+      drawerTabs.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'drawer-tab' + (state.activeCat === c.id ? ' active' : '');
+        btn.textContent = c.id === 'custom' ? `Eigene (${customCliparts.length})` : c.label;
+        btn.addEventListener('click', () => { state.activeCat = c.id; renderTabs(); renderCliparts(); });
+        drawerTabs.appendChild(btn);
+      });
+    }
+
+    function renderCliparts() {
+      clipartGrid.innerHTML = '';
+      const q = state.search.trim().toLowerCase();
+
+      if (state.activeCat === 'custom' && !q) {
+        const up = document.createElement('div');
+        up.className = 'clipart-card';
+        up.style.borderStyle = 'dashed'; up.style.borderColor = '#E63222';
+        up.innerHTML = `<div class="clipart-preview" style="color:#E63222;font-size:28px;font-weight:800;">+</div><div class="clipart-label" style="color:#E63222;">SVG / Bild laden</div>`;
+        up.addEventListener('click', () => document.getElementById('customSvgInput').click());
+        clipartGrid.appendChild(up);
+      }
+
+      let list = [];
+      if (q) {
+        list = [...BUILTIN_CLIPARTS, ...customCliparts].filter(i =>
+          i.label.toLowerCase().includes(q) || (i.id || '').toLowerCase().includes(q) || (i.cat || '').toLowerCase().includes(q)
+        );
+      } else if (state.activeCat === 'all') {
+        list = BUILTIN_CLIPARTS.filter(i => i.cat !== 'flipchart');
+      } else if (state.activeCat === 'custom') {
+        list = customCliparts;
+      } else {
+        list = BUILTIN_CLIPARTS.filter(i => i.cat === state.activeCat);
+      }
+
+      list.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'clipart-card';
+        const previewHtml = entry.dataUrl ? `<img src="${entry.dataUrl}" alt="${entry.label}" />` : entry.svg;
+        const colorStyle = entry.preserve ? '' : `color:${entry.color || state.color}`;
+        card.innerHTML = `
+          ${entry.isCustom ? '<button class="custom-del" title="Löschen">✕</button>' : ''}
+          <div class="clipart-preview" style="${colorStyle}">${previewHtml}</div>
+          <div class="clipart-label">${entry.label}</div>`;
+        if (entry.isCustom) {
+          card.querySelector('.custom-del').addEventListener('pointerdown', ev => ev.stopPropagation());
+          card.querySelector('.custom-del').addEventListener('click', ev => {
+            ev.stopPropagation();
+            customCliparts = customCliparts.filter(x => x.id !== entry.id);
+            saveCustom(); renderTabs(); renderCliparts();
+          });
+        }
+        attachClipartDrag(card, entry);
+        clipartGrid.appendChild(card);
+      });
+    }
+
+    function attachClipartDrag(card, entry) {
+      let sx = 0, sy = 0, dragging = false;
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.custom-del')) return;
+        e.preventDefault();
+        sx = e.clientX; sy = e.clientY; dragging = false;
+        card.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          if (!dragging && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) {
+            dragging = true;
+            dragGhost.style.width = '96px'; dragGhost.style.height = '96px';
+            dragGhost.innerHTML = entry.dataUrl ? `<img src="${entry.dataUrl}" />` : entry.svg;
+            dragGhost.style.color = entry.preserve ? '' : state.color;
+            dragGhost.classList.add('active');
+          }
+          if (dragging) { dragGhost.style.left = ev.clientX + 'px'; dragGhost.style.top = ev.clientY + 'px'; }
         };
-        img.src = prev;
+
+        const onUp = (ev) => {
+          card.removeEventListener('pointermove', onMove);
+          card.removeEventListener('pointerup', onUp);
+          card.removeEventListener('pointercancel', onUp);
+          if (dragging) {
+            dragGhost.classList.remove('active');
+            const rect = stage.getBoundingClientRect();
+            if (ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+              const pt = clientToStage(ev.clientX, ev.clientY);
+              insertItemFromEntry(entry, pt.x, pt.y);
+            }
+          } else {
+            state.tapOffset = (state.tapOffset + 26) % 104;
+            insertItemFromEntry(entry, canvasW / 2 + state.tapOffset - 50, canvasH * 0.44 + state.tapOffset - 40);
+          }
+        };
+        card.addEventListener('pointermove', onMove);
+        card.addEventListener('pointerup', onUp);
+        card.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    function insertItemFromEntry(entry, cx, cy) {
+      pushHistory();
+      const w = entry.w || 150, h = entry.h || 150;
+      const item = {
+        id: 'obj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        type: entry.dataUrl ? 'image' : 'clipart',
+        label: entry.label || '',
+        showLabel: false,
+        svg: entry.svg || '',
+        dataUrl: entry.dataUrl || '',
+        preserve: !!entry.preserve,
+        color: entry.preserve ? '#1E293B' : state.color,
+        x: Math.max(8, Math.min(canvasW - w - 8, cx - w / 2)),
+        y: Math.max(24, Math.min(canvasH - h - 60, cy - h / 2)),
+        w, h,
+        aspect: w / h,
+        rotation: 0,
+        flipX: false,
+        z: ++state.zCounter
+      };
+      curPage().items.push(item);
+      setTool('select');
+      renderObjects();
+      selectItem(item.id);
+      closeClipartDrawer();
+      scheduleAutosave();
+    }
+
+    function insertTextOrNote(isNote) {
+      pushHistory();
+      const w = isNote ? 210 : 240;
+      const h = isNote ? 140 : 64;
+      const item = {
+        id: 'obj_' + Date.now(),
+        type: isNote ? 'note' : 'text',
+        label: '',
+        showLabel: false,
+        preserve: false,
+        color: curPage().bg === 'chalkboard' ? '#FFFFFF' : state.color,
+        bgColor: '#FEF08A',
+        text: isNote ? 'Notiz...' : 'Text hier',
+        x: (canvasW - w) / 2,
+        y: canvasH * 0.36,
+        w, h,
+        aspect: w / h,
+        rotation: 0,
+        flipX: false,
+        z: ++state.zCounter
+      };
+      curPage().items.push(item);
+      setTool('select');
+      renderObjects();
+      selectItem(item.id);
+      openTextModal(item.id);
+      scheduleAutosave();
+    }
+
+    document.getElementById('btnUploadSvg').addEventListener('click', () => document.getElementById('customSvgInput').click());
+    document.getElementById('customSvgInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+        const cleanLabel = file.name.replace(/\.[^/.]+$/, '').replace(/^type=/i, '').replace(/,?\s*proportional size=true/i, '').slice(0, 28);
+        customCliparts.unshift({ id: 'c_' + Date.now() + Math.random().toString(36).slice(2,5), cat: 'custom', isCustom: true, preserve: true, label: cleanLabel, dataUrl, w: 180, h: 180 });
+      }
+      saveCustom(); state.activeCat = 'custom'; renderTabs(); renderCliparts();
+      showToast(`${files.length} Datei(en) importiert`); e.target.value = '';
+    });
+    document.getElementById('clipartSearch').addEventListener('input', (e) => { state.search = e.target.value; renderCliparts(); });
+
+    /* ==========================================================================
+       OBJEKTE RENDERN & MANIPULIEREN
+       ========================================================================== */
+    function renderObjects() {
+      objectsLayer.innerHTML = '';
+      curPage().items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'canvas-item' + (item.id === state.selectedId ? ' selected' : '');
+        el.dataset.id = item.id;
+        el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
+        el.style.width = item.w + 'px'; el.style.height = item.h + 'px';
+        el.style.zIndex = item.z; el.style.transform = `rotate(${item.rotation}deg)`;
+
+        const vis = document.createElement('div');
+        vis.className = 'item-visual';
+        if (item.flipX) vis.style.transform = 'scaleX(-1)';
+        if (item.type === 'clipart') {
+          if (!item.preserve) vis.style.color = item.color;
+          vis.innerHTML = item.svg;
+        } else if (item.type === 'image') {
+          vis.innerHTML = `<img src="${item.dataUrl}" alt="" />`;
+        } else if (item.type === 'note') {
+          const box = document.createElement('div');
+          box.className = 'note-box'; box.style.background = item.bgColor; box.textContent = item.text;
+          vis.appendChild(box);
+        } else {
+          const box = document.createElement('div');
+          box.className = 'note-box text-only'; box.style.color = item.color; box.textContent = item.text;
+          vis.appendChild(box);
+        }
+        el.appendChild(vis);
+
+        if (item.showLabel && item.label) {
+          const lbl = document.createElement('div'); lbl.className = 'item-label'; lbl.textContent = item.label;
+          el.appendChild(lbl);
+        }
+
+        const rHandle = document.createElement('div'); rHandle.className = 'item-handle handle-resize'; rHandle.innerHTML = '↘';
+        const rotHandle = document.createElement('div'); rotHandle.className = 'item-handle handle-rotate'; rotHandle.innerHTML = '↻';
+        el.appendChild(rHandle); el.appendChild(rotHandle);
+
+        attachObjEvents(el, item, rHandle, rotHandle);
+        objectsLayer.appendChild(el);
+      });
+      updateEmptyHint();
+      updateItemToolbar();
+    }
+
+    function attachObjEvents(el, item, rHandle, rotHandle) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.item-handle')) return;
+        e.stopPropagation(); e.preventDefault();
+        selectItem(item.id);
+        const start = clientToStage(e.clientX, e.clientY);
+        const ox = item.x, oy = item.y;
+        let moved = false;
+        el.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+          const cur = clientToStage(ev.clientX, ev.clientY);
+          if (!moved && Math.hypot(cur.x - start.x, cur.y - start.y) > 3) { moved = true; pushHistory(); }
+          if (moved) {
+            item.x = ox + (cur.x - start.x); item.y = oy + (cur.y - start.y);
+            el.style.left = item.x + 'px'; el.style.top = item.y + 'px';
+          }
+        };
+        const onUp = () => {
+          el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp);
+          if (moved) scheduleAutosave();
+        };
+        el.addEventListener('pointermove', onMove); el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
       });
 
-      // Blatt leeren
-      document.getElementById("clear-btn").addEventListener("click", () => {
-        pushUndo();
-        const rect = stage.getBoundingClientRect();
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        saveCurrentPageState();
-        showToast("Blatt geleert");
+      el.addEventListener('dblclick', (e) => {
+        if (item.type === 'note' || item.type === 'text') { e.stopPropagation(); openTextModal(item.id); }
       });
 
-      // Als PNG speichern
-      document.getElementById("save-btn").addEventListener("click", () => {
-        const exportCanvas = document.createElement("canvas");
-        exportCanvas.width = canvas.width;
-        exportCanvas.height = canvas.height;
-        const ectx = exportCanvas.getContext("2d");
-        ectx.fillStyle = document.body.classList.contains("dark-mode") ? "#1E1E1E" : "#FFFFFF";
-        ectx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-        ectx.drawImage(canvas, 0, 0);
-
-        const link = document.createElement("a");
-        link.download = "flipchart-blatt-" + (currentPage + 1) + ".png";
-        link.href = exportCanvas.toDataURL("image/png");
-        link.click();
-        showToast("Als PNG gespeichert");
+      rHandle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault(); pushHistory();
+        const start = clientToStage(e.clientX, e.clientY);
+        const ow = item.w, oh = item.h, asp = item.aspect || (ow / oh);
+        rHandle.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+          const cur = clientToStage(ev.clientX, ev.clientY);
+          const dx = cur.x - start.x;
+          if (item.type === 'clipart' || item.type === 'image') {
+            item.w = Math.max(44, Math.min(canvasW * 0.9, ow + dx));
+            item.h = Math.max(36, item.w / asp);
+          } else {
+            item.w = Math.max(90, Math.min(canvasW * 0.9, ow + dx));
+            item.h = Math.max(44, Math.min(canvasH * 0.8, oh + (cur.y - start.y)));
+          }
+          el.style.width = item.w + 'px'; el.style.height = item.h + 'px';
+        };
+        const onUp = () => {
+          rHandle.removeEventListener('pointermove', onMove); rHandle.removeEventListener('pointerup', onUp); rHandle.removeEventListener('pointercancel', onUp);
+          scheduleAutosave();
+        };
+        rHandle.addEventListener('pointermove', onMove); rHandle.addEventListener('pointerup', onUp); rHandle.addEventListener('pointercancel', onUp);
       });
 
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-      loadPage(0);
-    })();
+      rotHandle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault(); pushHistory();
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        rotHandle.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+          item.rotation = Math.round(Math.atan2(ev.clientY - cy, ev.clientX - cx) * (180 / Math.PI) + 90);
+          el.style.transform = `rotate(${item.rotation}deg)`;
+        };
+        const onUp = () => {
+          rotHandle.removeEventListener('pointermove', onMove); rotHandle.removeEventListener('pointerup', onUp); rotHandle.removeEventListener('pointercancel', onUp);
+          scheduleAutosave();
+        };
+        rotHandle.addEventListener('pointermove', onMove); rotHandle.addEventListener('pointerup', onUp); rotHandle.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    function getSelected() { return curPage().items.find(i => i.id === state.selectedId) || null; }
+    function selectItem(id) {
+      state.selectedId = id;
+      document.querySelectorAll('.canvas-item').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+      updateItemToolbar();
+    }
+    function updateItemToolbar() {
+      const item = getSelected();
+      if (!item) { itemToolbar.classList.remove('visible'); return; }
+      itemToolbar.classList.add('visible');
+      document.getElementById('itColorGroup').style.display = item.preserve ? 'none' : 'flex';
+      document.getElementById('itEditText').style.display = (item.type === 'note' || item.type === 'text') ? 'inline-flex' : 'none';
+      document.getElementById('itToggleLabel').style.display = item.label ? 'inline-flex' : 'none';
+      document.getElementById('itToggleLabel').classList.toggle('active', !!item.showLabel);
+      document.getElementById('itFlipX').classList.toggle('active', !!item.flipX);
+    }
+
+    objectsLayer.addEventListener('pointerdown', (e) => { if (e.target === objectsLayer) selectItem(null); });
+    document.querySelectorAll('.it-color-dot').forEach(d => d.addEventListener('click', () => {
+      const item = getSelected(); if (!item || item.preserve) return;
+      pushHistory();
+      if (item.type === 'note') item.bgColor = d.dataset.icolor;
+      else item.color = d.dataset.icolor;
+      renderObjects(); scheduleAutosave();
+    }));
+    document.getElementById('itEditText').addEventListener('click', () => { if (state.selectedId) openTextModal(state.selectedId); });
+    document.getElementById('itSmaller').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory();
+      item.w = Math.max(44, item.w * 0.85); item.h = Math.max(36, item.h * 0.85); renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itBigger').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory();
+      item.w = Math.min(canvasW * 0.9, item.w * 1.18); item.h = Math.min(canvasH * 0.85, item.h * 1.18); renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itRotate90').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory(); item.rotation = (item.rotation + 90) % 360; renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itFlipX').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory(); item.flipX = !item.flipX; renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itToggleLabel').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory(); item.showLabel = !item.showLabel; renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itLayerUp').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory(); item.z = ++state.zCounter; renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itLayerDown').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory(); item.z = Math.max(1, item.z - 2); renderObjects(); scheduleAutosave();
+    });
+    document.getElementById('itDuplicate').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory();
+      const copy = JSON.parse(JSON.stringify(item)); copy.id = 'obj_' + Date.now(); copy.x += 28; copy.y += 28; copy.z = ++state.zCounter;
+      curPage().items.push(copy); renderObjects(); selectItem(copy.id); scheduleAutosave();
+    });
+    document.getElementById('itDelete').addEventListener('click', () => {
+      const item = getSelected(); if (!item) return; pushHistory();
+      curPage().items = curPage().items.filter(x => x.id !== item.id); selectItem(null); renderObjects(); scheduleAutosave();
+    });
+
+    /* ==========================================================================
+       WERKZEUGE, SEITEN, 9:16-HILFSRAHMEN & JSON
+       ========================================================================== */
+    function setTool(tool) {
+      state.tool = tool;
+      document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+      const isSel = tool === 'select';
+      document.body.classList.toggle('drawing-tool-active', !isSel);
+      objectsLayer.classList.toggle('select-mode', isSel);
+      if (!isSel) selectItem(null);
+      document.getElementById('floatingBar').classList.toggle('hidden', isSel);
+      document.getElementById('colorPalette').style.display = tool === 'eraser' ? 'none' : 'flex';
+      document.getElementById('subSep').style.display = tool === 'eraser' ? 'none' : 'block';
+      document.getElementById('toolHint').textContent = TOOL_NAMES[tool] || '';
+    }
+
+    document.querySelectorAll('.tool-btn[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+    document.querySelectorAll('.color-swatch').forEach(b => b.addEventListener('click', () => {
+      state.color = b.dataset.color;
+      document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    }));
+    document.getElementById('customColorPicker').addEventListener('input', (e) => {
+      state.color = e.target.value;
+      document.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active'));
+    });
+    document.querySelectorAll('#sizeGroup .pill-btn').forEach(b => b.addEventListener('click', () => {
+      state.size = Number(b.dataset.size);
+      document.querySelectorAll('#sizeGroup .pill-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    }));
+
+    function closeClipartDrawer() {
+      clipartDrawer.classList.remove('open');
+      document.getElementById('btnToggleClipart').classList.remove('active');
+    }
+    document.getElementById('btnToggleClipart').addEventListener('click', () => {
+      const open = clipartDrawer.classList.toggle('open');
+      document.getElementById('btnToggleClipart').classList.toggle('active', open);
+    });
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeClipartDrawer);
+
+    document.getElementById('btnToggle916').addEventListener('click', (e) => {
+      const on = guide916.classList.toggle('visible');
+      e.currentTarget.classList.toggle('active', on);
+    });
+
+    document.getElementById('btnAddText').addEventListener('click', () => insertTextOrNote(false));
+    document.getElementById('btnAddNote').addEventListener('click', () => insertTextOrNote(true));
+    document.getElementById('btnUndo').addEventListener('click', undo);
+    document.getElementById('btnRedo').addEventListener('click', redo);
+
+    document.getElementById('pageTitleInput').addEventListener('input', (e) => { curPage().title = e.target.value; scheduleAutosave(); });
+    document.getElementById('bgSelect').addEventListener('change', (e) => {
+      pushHistory();
+      const bg = e.target.value;
+      curPage().bg = bg;
+      if (bg === 'chalkboard' && state.color === '#1A1F24') {
+        state.color = '#FFFFFF';
+        document.querySelectorAll('.color-swatch').forEach(x => x.classList.toggle('active', x.dataset.color === '#FFFFFF'));
+      }
+      renderPage(); scheduleAutosave();
+    });
+
+    function renderPage() {
+      const p = curPage();
+      stage.dataset.bg = p.bg;
+      document.getElementById('bgSelect').value = p.bg;
+      document.getElementById('pageTitleInput').value = p.title || `Blatt ${state.pageIdx + 1}`;
+      document.getElementById('pageCountBadge').textContent = `${state.pageIdx + 1} / ${state.pages.length}`;
+      document.getElementById('navPageLabel').textContent = `${state.pageIdx + 1}/${state.pages.length}`;
+      redrawCanvas();
+      renderObjects();
+      updateUndoBtns();
+    }
+
+    function addPage() {
+      state.pages.push(newPageObj(`Blatt ${state.pages.length + 1}`, curPage().bg));
+      state.pageIdx = state.pages.length - 1;
+      selectItem(null); renderPage(); scheduleAutosave();
+      showToast(`Neues Blatt ${state.pages.length} erstellt`);
+    }
+    document.getElementById('btnNewPage').addEventListener('click', addPage);
+    document.getElementById('btnPrevPage').addEventListener('click', () => {
+      if (state.pageIdx > 0) { state.pageIdx--; selectItem(null); renderPage(); }
+    });
+    document.getElementById('btnNextPage').addEventListener('click', () => {
+      if (state.pageIdx < state.pages.length - 1) { state.pageIdx++; selectItem(null); renderPage(); }
+      else addPage();
+    });
+
+    // Seitenübersicht Modal
+    const pagesModal = document.getElementById('pagesModal');
+    function openPagesModal() {
+      const grid = document.getElementById('pagesGrid'); grid.innerHTML = '';
+      state.pages.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'page-thumb' + (idx === state.pageIdx ? ' active' : '');
+        card.innerHTML = `
+          <div style="font-weight:800;font-size:14px;">${p.title || 'Blatt ' + (idx+1)}</div>
+          <div style="font-size:11px;color:#64748B;">${p.strokes.length} Striche · ${p.items.length} Objekte</div>
+          <div style="display:flex;gap:5px;margin-top:4px;">
+            <button class="mini-btn dup">Kopie</button>
+            ${state.pages.length > 1 ? '<button class="mini-btn del">✕</button>' : ''}
+          </div>`;
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.mini-btn')) return;
+          state.pageIdx = idx; selectItem(null); renderPage(); pagesModal.classList.remove('open');
+        });
+        card.querySelector('.dup').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const c = JSON.parse(JSON.stringify(p)); c.id = 'p_' + Date.now(); c.title += ' (Kopie)'; c.history = []; c.redo = [];
+          state.pages.splice(idx + 1, 0, c); state.pageIdx = idx + 1; renderPage(); openPagesModal(); scheduleAutosave();
+        });
+        const del = card.querySelector('.del');
+        if (del) del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.pages.splice(idx, 1); state.pageIdx = Math.min(state.pageIdx, state.pages.length - 1);
+          renderPage(); openPagesModal(); scheduleAutosave();
+        });
+        grid.appendChild(card);
+      });
+      pagesModal.classList.add('open');
+    }
+    document.getElementById('btnPageOverview').addEventListener('click', openPagesModal);
+    document.getElementById('btnClosePages').addEventListener('click', () => pagesModal.classList.remove('open'));
+    document.getElementById('btnModalNewPage').addEventListener('click', () => { addPage(); pagesModal.classList.remove('open'); });
+
+    document.getElementById('btnClearPage').addEventListener('click', () => document.getElementById('clearModal').classList.add('open'));
+    document.getElementById('btnCancelClear').addEventListener('click', () => document.getElementById('clearModal').classList.remove('open'));
+    document.getElementById('btnConfirmClear').addEventListener('click', () => {
+      pushHistory(); curPage().strokes = []; curPage().items = []; selectItem(null); renderPage();
+      document.getElementById('clearModal').classList.remove('open'); scheduleAutosave();
+      showToast('Blatt geleert');
+    });
+
+    let editingId = null;
+    function openTextModal(id) {
+      const item = curPage().items.find(x => x.id === id); if (!item) return;
+      editingId = id; document.getElementById('textModalInput').value = item.text || '';
+      document.getElementById('textModal').classList.add('open');
+      setTimeout(() => document.getElementById('textModalInput').focus(), 50);
+    }
+    document.getElementById('btnCancelText').addEventListener('click', () => document.getElementById('textModal').classList.remove('open'));
+    document.getElementById('btnSaveText').addEventListener('click', () => {
+      const item = curPage().items.find(x => x.id === editingId);
+      if (item) { pushHistory(); item.text = document.getElementById('textModalInput').value.trim() || 'Notiz'; renderObjects(); scheduleAutosave(); }
+      document.getElementById('textModal').classList.remove('open');
+    });
+
+    document.getElementById('btnSaveJson').addEventListener('click', () => {
+      const data = { version: 3, pageIdx: state.pageIdx, pages: state.pages.map(p => ({ id: p.id, title: p.title, bg: p.bg, strokes: p.strokes, items: p.items })), customCliparts };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `Flipchart_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+      showToast('Projekt als JSON gespeichert');
+    });
+    document.getElementById('btnLoadJson').addEventListener('click', () => document.getElementById('projectLoadInput').click());
+    document.getElementById('projectLoadInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.pages) && data.pages.length) {
+            state.pages = data.pages.map(p => ({ ...p, history: [], redo: [] }));
+            state.pageIdx = Math.min(data.pageIdx || 0, state.pages.length - 1);
+            if (Array.isArray(data.customCliparts)) { customCliparts = data.customCliparts; saveCustom(); }
+            selectItem(null); renderTabs(); renderCliparts(); renderPage(); scheduleAutosave();
+            showToast('Projekt geladen');
+          }
+        } catch (err) { showToast('Ungültige JSON-Datei'); }
+      };
+      r.readAsText(file); e.target.value = '';
+    });
+
+    document.getElementById('btnFullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    });
+
+    /* ==========================================================================
+       HOCHAUFLÖSENDER PNG-EXPORT (2× RETINA / VOLLFLÄCHIG)
+       ========================================================================== */
+    document.getElementById('btnExportPng').addEventListener('click', async () => {
+      const p = curPage();
+      const exportScale = Math.max(2, 1920 / Math.max(canvasW, canvasH));
+      const c = document.createElement('canvas');
+      c.width = Math.round(canvasW * exportScale);
+      c.height = Math.round(canvasH * exportScale);
+      const ctx = c.getContext('2d');
+      ctx.scale(exportScale, exportScale);
+
+      ctx.fillStyle = p.bg === 'chalkboard' ? '#1F2E28' : '#FFFFFF';
+      ctx.fillRect(0, 0, canvasW, canvasH);
+      if (p.bg === 'dotted') {
+        ctx.fillStyle = '#CBD5E1';
+        for (let x = 14; x < canvasW; x += 28) for (let y = 14; y < canvasH; y += 28) {
+          ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (p.bg === 'grid') {
+        ctx.strokeStyle = 'rgba(148,163,184,0.32)'; ctx.lineWidth = 1;
+        for (let x = 0; x < canvasW; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke(); }
+        for (let y = 0; y < canvasH; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke(); }
+      } else if (p.bg === 'lined') {
+        ctx.strokeStyle = 'rgba(148,163,184,0.42)'; ctx.lineWidth = 1;
+        for (let y = 38; y < canvasH; y += 38) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke(); }
+      }
+
+      for (const s of p.strokes) drawStroke(ctx, s);
+
+      const sorted = [...p.items].sort((a, b) => a.z - b.z);
+      for (const item of sorted) {
+        ctx.save();
+        ctx.translate(item.x + item.w / 2, item.y + item.h / 2);
+        ctx.rotate((item.rotation * Math.PI) / 180);
+
+        if (item.type === 'clipart' || item.type === 'image') {
+          ctx.save();
+          if (item.flipX) ctx.scale(-1, 1);
+          const url = item.type === 'image'
+            ? item.dataUrl
+            : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(item.preserve ? item.svg : item.svg.replace(/currentColor/g, item.color));
+          await new Promise(res => {
+            const img = new Image();
+            img.onload = () => { ctx.drawImage(img, -item.w / 2, -item.h / 2, item.w, item.h); res(); };
+            img.onerror = () => res();
+            img.src = url;
+          });
+          ctx.restore();
+        } else {
+          if (item.type === 'note') {
+            ctx.fillStyle = item.bgColor;
+            ctx.beginPath(); ctx.roundRect(-item.w/2, -item.h/2, item.w, item.h, 8); ctx.fill();
+          }
+          ctx.fillStyle = item.type === 'text' ? item.color : '#0F172A';
+          ctx.font = `700 ${item.type === 'text' ? 24 : 18}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const lines = (item.text || '').split('\n');
+          lines.forEach((ln, idx) => ctx.fillText(ln, 0, (idx - (lines.length - 1)/2) * 24, item.w - 16));
+        }
+        if (item.showLabel && item.label) {
+          ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+          const tw = ctx.measureText(item.label).width + 18;
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(-tw/2, item.h/2 + 6, tw, 24, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0F172A'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(item.label, 0, item.h/2 + 18);
+        }
+        ctx.restore();
+      }
+
+      const link = document.createElement('a');
+      link.download = `${(p.title || 'Flipchart').replace(/\s+/g, '_')}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      showToast('PNG in hoher Auflösung exportiert');
+    });
+
+    /* ==========================================================================
+       INITIALISIERUNG
+       ========================================================================== */
+    window.addEventListener('load', () => {
+      renderTabs();
+      renderCliparts();
+      resizeCanvases();
+      renderPage();
+      setTool('marker');
+    });
   </script>
 </body>
 </html>
