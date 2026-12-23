@@ -1,0 +1,495 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000">
+  <defs>
+    <style>
+      .line-red { fill: none; stroke: #d61c17; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .line-blue-dashed { fill: none; stroke: #1a3b8c; stroke-width: 1.6; stroke-dasharray: 18 8; stroke-linecap: round; stroke-linejoin: round; }
+      .line-orange { fill: none; stroke: #f28c28; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .line-green { fill: none; stroke: #2eb84b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .line-green-dashed { fill: none; stroke: #2eb84b; stroke-width: 1.6; stroke-dasharray: 14 6; stroke-linecap: round; stroke-linejoin: round; }
+      .line-thin { fill: none; stroke: #1a1a1a; stroke-width: 1.05; stroke-linecap: round; stroke-linejoin: round; }
+      .line-dashed-box { fill: none; stroke: #1a1a1a; stroke-width: 1; stroke-dasharray: 5 3; }
+      .housing { fill: #cccccc; stroke: #1a1a1a; stroke-width: 1.1; }
+      .header-bar { fill: #000000; }
+      .logo-text { fill: #ffffff; font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 7.2px; letter-spacing: 0.35px; text-anchor: middle; }
+      .sensor-box { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.05; }
+      .sensor-text { fill: #1a1a1a; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 11.5px; text-anchor: middle; }
+      .small-label { fill: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 6.5px; text-anchor: middle; }
+      .motor-text { fill: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 12px; text-anchor: middle; }
+      .port { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1; }
+    </style>
+
+    <!-- Flächenheizkreis-Symbol -->
+    <g id="heizkreis-symbol">
+      <circle cx="0" cy="0" r="18" fill="#ffffff" />
+      <path d="M -18 0 A 18 18 0 0 1 18 0" fill="none" stroke="#d61c17" stroke-width="3.6" />
+      <path d="M 18 0 A 18 18 0 0 1 -18 0" fill="none" stroke="#1a3b8c" stroke-width="3.6" />
+      <path fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"
+            d="M -16 0 H -12 V -8.5 A 2.4 2.4 0 0 1 -7.2 -8.5 V 8.5 A 2.4 2.4 0 0 0 -2.4 8.5 V -8.5 A 2.4 2.4 0 0 1 2.4 -8.5 V 8.5 A 2.4 2.4 0 0 0 7.2 8.5 V -8.5 A 2.4 2.4 0 0 1 12 -8.5 V 0 H 16" />
+    </g>
+
+    <!-- Temperatursensor (theta) -->
+    <g id="sensor-theta">
+      <rect class="sensor-box" x="-7.5" y="-7.5" width="15" height="15" />
+      <text class="sensor-text" x="0" y="3.8">ϑ</text>
+    </g>
+
+    <!-- Umwälzpumpe (Förderrichtung nach oben) -->
+    <g id="pumpe-oben">
+      <circle cx="0" cy="0" r="10" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.05" />
+      <polygon points="0,-10 -8.5,5.5 8.5,5.5" fill="none" stroke="#1a1a1a" stroke-width="0.95" />
+    </g>
+
+    <!-- Rückschlagventil (Punkt oben rechts) -->
+    <g id="rsv-oben">
+      <rect x="-4.5" y="-9.5" width="9" height="19" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <line class="line-thin" x1="-4.5" y1="9.5" x2="4.5" y2="-9.5" />
+      <circle cx="4.5" cy="-8.5" r="2.8" fill="#1a1a1a" />
+    </g>
+
+    <!-- Rückschlagventil (Punkt unten links) -->
+    <g id="rsv-unten">
+      <rect x="-4.5" y="-9.5" width="9" height="19" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <line class="line-thin" x1="-4.5" y1="9.5" x2="4.5" y2="-9.5" />
+      <circle cx="-4.5" cy="8.5" r="2.8" fill="#1a1a1a" />
+    </g>
+
+    <!-- Gemischter Heizkreis (HK 2, 3, 4) -->
+    <g id="heizkreis-gemischt">
+      <rect class="housing" x="0" y="97" width="94" height="138" />
+      <rect x="22" y="204" width="52" height="28" fill="#ffffff" />
+
+      <!-- Rücklauf & Bypass blau gestrichelt -->
+      <path class="line-blue-dashed" d="M 65 20 H 83 V 348" />
+      <line class="line-blue-dashed" x1="23" y1="194" x2="83" y2="194" />
+      <circle cx="83" cy="194" r="3.2" fill="#1a3b8c" />
+
+      <!-- Vorlauf rot -->
+      <path class="line-red" d="M 29 20 H 11 V 326" />
+
+      <!-- Flächenheizkreis-Symbol -->
+      <use href="#heizkreis-symbol" x="47" y="20" />
+
+      <!-- Zwei Temperatursensoren (theta) links -->
+      <line class="line-thin" x1="-6" y1="68" x2="11" y2="68" />
+      <use href="#sensor-theta" x="-13.5" y="68" />
+      <line class="line-thin" x1="-10" y1="105" x2="11" y2="105" />
+      <use href="#sensor-theta" x="-17.5" y="105" />
+
+      <!-- Umwälzpumpe & Rückschlagventil -->
+      <use href="#pumpe-oben" x="11" y="149" />
+      <use href="#rsv-oben" x="83" y="149" />
+
+      <!-- 3-Wege-Mischer mit Stellantrieb M -->
+      <line class="line-thin" x1="-7" y1="194" x2="11" y2="194" />
+      <circle cx="-16" cy="194" r="9.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <text class="motor-text" x="-16" y="198">M</text>
+      <polygon points="5,183 17,183 11,194" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <polygon points="5,205 17,205 11,194" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1" />
+      <polygon points="22,188 22,200 11,194" fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1" />
+
+      <!-- Rückschlagventil über dem Vorlauf-Verteilerbalken -->
+      <use href="#rsv-unten" x="11" y="310" />
+    </g>
+
+    <!-- Wiederverwendbare Viessmann Wärmepumpe (Außen- & Inneneinheit + MAG + Ablauf) -->
+    <g id="waermepumpe-einheit">
+      <!-- Außeneinheit -->
+      <rect class="housing" x="0" y="0" width="58" height="53" />
+      <rect class="header-bar" x="0" y="0" width="58" height="15" />
+      <text class="logo-text" x="29" y="10">VIESSMANN</text>
+
+      <!-- Ventilator (4 Flügel) -->
+      <circle cx="22" cy="34" r="14" fill="#e5e5e5" stroke="#1a1a1a" stroke-width="1.05" />
+      <g transform="translate(22,34)" fill="#1a1a1a">
+        <path d="M 0,0 C -3,-6 -9,-9 -5,-12 C 0,-14 4,-7 2,0 Z" />
+        <path d="M 0,0 C 6,-3 9,-9 12,-5 C 14,0 7,4 0,2 Z" />
+        <path d="M 0,0 C 3,6 9,9 5,12 C 0,14 -4,7 -2,0 Z" />
+        <path d="M 0,0 C -6,3 -9,9 -12,5 C -14,0 -7,-4 0,-2 Z" />
+        <circle cx="0" cy="0" r="2.6" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      </g>
+
+      <!-- Verdampfer rechts -->
+      <rect x="44" y="18" width="9" height="31" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <text class="small-label" x="55.5" y="24" style="font-size:5.5px;">H</text>
+      <text class="small-label" x="55.5" y="48" style="font-size:5.5px;">H</text>
+
+      <!-- Verbindungs-/Filtermodul HZ/FIL -->
+      <polyline class="line-thin" points="58,41 70,41 70,49" />
+      <polygon points="65,41 75,41 70,48" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <rect x="64" y="49" width="12" height="22" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <text class="small-label" x="70" y="58" style="font-size:6.2px;">HZ</text>
+      <text class="small-label" x="70" y="67" style="font-size:6.2px;">FIL</text>
+      <polyline class="line-thin" points="70,71 70,79 58,91" />
+
+      <!-- Inneneinheit -->
+      <rect class="housing" x="0" y="77" width="58" height="94" />
+      <rect class="header-bar" x="0" y="77" width="58" height="15" />
+      <text class="logo-text" x="29" y="87">VIESSMANN</text>
+
+      <!-- Wärmepumpen-Symbol (überlappende blaue Kreise) -->
+      <rect x="12" y="99" width="33" height="29" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <circle cx="24" cy="116" r="8" fill="#1d6ec2" />
+      <circle cx="34" cy="111" r="8" fill="#4fa3ec" fill-opacity="0.9" />
+
+      <!-- Durchlauferhitzer & Regler innen links -->
+      <rect x="7" y="135" width="7" height="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <line class="line-thin" x1="7" y1="138" x2="14" y2="138" />
+      <line class="line-thin" x1="7" y1="141" x2="14" y2="141" />
+      <line class="line-thin" x1="7" y1="144" x2="14" y2="144" />
+      <line class="line-thin" x1="10.5" y1="147" x2="10.5" y2="171" />
+      <circle cx="10.5" cy="157" r="3" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <path class="line-thin" d="M 7.5 157 H 13.5 M 10.5 154 V 160 M 8.5 155 L 12.5 159 M 12.5 155 L 8.5 159" />
+
+      <!-- Interne Hydraulik innen rechts -->
+      <polyline class="line-thin" points="14,171 14,163 36,163 36,149" />
+      <polyline class="line-thin" points="44,171 44,152 58,152" />
+      <polyline class="line-thin" points="50,171 50,152" />
+      <rect x="27" y="139" width="10" height="7" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <rect x="42" y="135" width="10" height="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+      <line class="line-thin" x1="42" y1="143" x2="52" y2="135" />
+      <circle class="port" cx="50" cy="159" r="2.8" />
+
+      <!-- Ausdehnungsgefäß rechts -->
+      <line class="line-thin" x1="58" y1="152" x2="63" y2="152" />
+      <circle cx="78" cy="152" r="15" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.05" />
+      <line class="line-thin" x1="63" y1="150.5" x2="93" y2="150.5" />
+      <line class="line-thin" x1="63" y1="153.5" x2="93" y2="153.5" />
+
+      <!-- Sicherheitsventil / Ablauftrichter unterhalb -->
+      <polyline class="line-thin" points="78,167 78,178 50,178 50,190" stroke="#1a3b8c" />
+      <rect x="44" y="190" width="12" height="14" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <polygon points="47,193 53,193 50,201" fill="none" stroke="#1a1a1a" stroke-width="1" />
+      <!-- kleines Kondensat-/Ablauf-Dreieck links daneben -->
+      <polyline class="line-thin" points="22,171 22,188 35,175" />
+    </g>
+
+    <!-- Motorisches 3-Wege-Umschaltventil (M rechts) -->
+    <g id="umschaltventil-m">
+      <line class="line-thin" x1="0" y1="0" x2="7" y2="0" />
+      <circle cx="16" cy="0" r="9" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <text class="motor-text" x="16" y="4">M</text>
+      <!-- Ventildreiecke -->
+      <polygon points="-6,-10 6,-10 0,0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <polygon points="-6,10 6,10 0,0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <polygon points="-11,-6 -11,6 0,0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+      <!-- Richtungspfeil (weiß) oberhalb Richtung WP -->
+      <polygon points="0,-36 -4,-23 4,-23" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+    </g>
+  </defs>
+
+  <!-- ========================================================= -->
+  <!-- 1. HEIZKREISE OBEN (1x UNGEMISCHT + 3x GEMISCHT)          -->
+  <!-- ========================================================= -->
+  <g id="heizkreise-oben">
+    <!-- HK 1: Ungemischter Heizkreis -->
+    <g id="hk-1-ungemischt" transform="translate(649, 0)">
+      <rect class="housing" x="0" y="97" width="94" height="138" />
+      <path class="line-blue-dashed" d="M 65 20 H 83 V 348" />
+      <path class="line-red" d="M 29 20 H 11 V 326" />
+      <use href="#heizkreis-symbol" x="47" y="20" />
+      <line class="line-thin" x1="-6" y1="68" x2="11" y2="68" />
+      <use href="#sensor-theta" x="-13.5" y="68" />
+      <use href="#pumpe-oben" x="11" y="149" />
+      <use href="#rsv-oben" x="83" y="149" />
+    </g>
+
+    <!-- HK 2, HK 3, HK 4: Gemischte Heizkreise -->
+    <use id="hk-2-gemischt" href="#heizkreis-gemischt" x="836" y="0" />
+    <use id="hk-3-gemischt" href="#heizkreis-gemischt" x="1023" y="0" />
+    <use id="hk-4-gemischt" href="#heizkreis-gemischt" x="1210" y="0" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 2. HEIZKREISVERTEILER (VORLAUF ROT / RÜCKLAUF BLAU)       -->
+  <!-- ========================================================= -->
+  <g id="heizkreisverteiler">
+    <rect x="603" y="326" width="747" height="9.5" fill="#f00a0a" stroke="#1a1a1a" stroke-width="1.1" />
+    <line class="line-thin" x1="789.75" y1="326" x2="789.75" y2="335.5" />
+    <line class="line-thin" x1="976.5" y1="326" x2="976.5" y2="335.5" />
+    <line class="line-thin" x1="1163.25" y1="326" x2="1163.25" y2="335.5" />
+
+    <rect x="603" y="348" width="747" height="9.5" fill="#0d3596" stroke="#1a1a1a" stroke-width="1.1" />
+    <line class="line-thin" x1="789.75" y1="348" x2="789.75" y2="357.5" />
+    <line class="line-thin" x1="976.5" y1="348" x2="976.5" y2="357.5" />
+    <line class="line-thin" x1="1163.25" y1="348" x2="1163.25" y2="357.5" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 3. HAUPTROHRLEITUNGEN (VERTEILER <-> PUFFER <-> KASKADE)  -->
+  <!-- ========================================================= -->
+  <g id="hauptrohrleitungen">
+    <!-- Vorlauf: Pufferspeicher Mitte -> Roter Verteilerbalken -->
+    <path class="line-red" d="M 688 638 H 553 V 330.75 H 603" />
+    <polygon points="553,376 548.5,393 557.5,393" fill="#000000" />
+    <polygon points="598,638 615,633.5 615,642.5" fill="#000000" />
+
+    <!-- Rücklauf: Blauer Verteilerbalken -> Pufferspeicher Mitte (mit Brücke über Vorlauf) -->
+    <path class="line-blue-dashed" d="M 603 352.75 H 557 A 4 4 0 0 0 549 352.75 H 532 V 776 H 688 V 770" />
+    <polygon points="532,393 527.5,376 536.5,376" fill="#000000" />
+    <polygon points="615,776 598,771.5 598,780.5" fill="#000000" />
+
+    <!-- === KASKADEN-SAMMELLEITUNGEN === -->
+    <!-- 1. Oberer Vorlauf (rot, Heizkreis/Puffer): WP 1 & WP 2 -> Pufferspeicher Mitte -->
+    <path class="line-red" d="M 947 692 V 758 H 746 V 693 H 692" />
+    <line class="line-red" x1="818" y1="692" x2="818" y2="758" />
+    <circle cx="818" cy="758" r="3.2" fill="#d61c17" />
+    <polygon points="777,758 794,753.5 794,762.5" fill="#000000" />
+
+    <!-- 2. Unterer Vorlauf (rot, Warmwasser-Puffer): WP 1 & WP 2 -> Speicher links -->
+    <path class="line-red" d="M 954 692 V 827 H 259 V 693 H 184" />
+    <line class="line-red" x1="825" y1="692" x2="825" y2="827" />
+    <circle cx="825" cy="827" r="3.2" fill="#d61c17" />
+    <polygon points="777,827 794,822.5 794,831.5" fill="#000000" />
+
+    <!-- 3. Oberer Rücklauf (blau gestrichelt, Heizkreis/Puffer): Puffer Mitte -> 3-Wege-Ventile (links) -->
+    <path class="line-blue-dashed" d="M 688 794 H 746 V 779 H 821 A 4 4 0 0 1 829 779 H 947 V 801 H 979" />
+    <path class="line-blue-dashed" d="M 818 779 V 801 H 850" />
+    <circle cx="818" cy="779" r="3.2" fill="#1a3b8c" />
+    <polygon points="794,779 777,774.5 777,783.5" fill="#000000" />
+    <polygon points="846,801 831,796.5 831,805.5" fill="#000000" />
+    <polygon points="975,801 960,796.5 960,805.5" fill="#000000" />
+
+    <!-- 4. Unterer Rücklauf (blau gestrichelt, Warmwasser-Puffer): Speicher links -> 3-Wege-Ventile (unten) -->
+    <path class="line-blue-dashed" d="M 180 794 H 238 V 848 H 990 V 811" />
+    <line class="line-blue-dashed" x1="861" y1="848" x2="861" y2="811" />
+    <circle cx="861" cy="848" r="3.2" fill="#1a3b8c" />
+    <polygon points="794,848 777,843.5 777,852.5" fill="#000000" />
+
+    <!-- Rücklauf von 3-Wege-Ventilen nach oben in die beiden Wärmepumpen -->
+    <line class="line-blue-dashed" x1="861" y1="791" x2="861" y2="725" />
+    <line class="line-blue-dashed" x1="990" y1="791" x2="990" y2="725" />
+
+    <!-- Ausdehnungsgefäß am Rücklauf des linken Speichers -->
+    <circle cx="238" cy="848" r="3.2" fill="#1a3b8c" />
+    <line class="line-thin" x1="238" y1="848" x2="238" y2="859" />
+    <circle cx="238" cy="874" r="15" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.05" />
+    <line class="line-thin" x1="223" y1="872.5" x2="253" y2="872.5" />
+    <line class="line-thin" x1="223" y1="875.5" x2="253" y2="875.5" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 4. VIESSMANN WÄRMEPUMPEN-KASKADE (2x WP + 2x VENTIL M)    -->
+  <!-- ========================================================= -->
+  <g id="waermepumpen-kaskade">
+    <!-- Außentemperatursensor links an WP 1 -->
+    <use href="#sensor-theta" x="796" y="606" />
+    <line class="line-thin" x1="803.5" y1="606" x2="811" y2="606" />
+
+    <!-- Wärmepumpe 1 & 3-Wege-Umschaltventil 1 -->
+    <use href="#waermepumpe-einheit" x="811" y="521" />
+    <use href="#umschaltventil-m" x="861" y="801" />
+
+    <!-- Wärmepumpe 2 & 3-Wege-Umschaltventil 2 -->
+    <use href="#waermepumpe-einheit" x="940" y="521" />
+    <use href="#umschaltventil-m" x="990" y="801" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 5. VIESSMANN HEIZWASSER-PUFFERSPEICHER (MITTE)            -->
+  <!-- ========================================================= -->
+  <g id="pufferspeicher-mitte">
+    <!-- Temperatursensor links -->
+    <use href="#sensor-theta" x="635" y="685" />
+    <line class="line-thin" x1="642.5" y1="685" x2="672" y2="685" />
+
+    <!-- Speichergehäuse -->
+    <rect class="housing" x="652" y="609" width="73" height="196" />
+    <rect class="header-bar" x="652" y="609" width="73" height="15" />
+    <text class="logo-text" x="688.5" y="619.5">VIESSMANN</text>
+
+    <!-- Linke Führungen / Schichtbleche -->
+    <rect x="655" y="641" width="4.5" height="72" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="654" y="730" width="5.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="655" y="753" width="4.5" height="27" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+
+    <!-- Anschlüsse innen -->
+    <circle class="port" cx="688" cy="638" r="3.4" />
+    <rect x="709" y="636" width="3.8" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+
+    <rect x="667" y="658" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="660" r="3.4" />
+
+    <rect x="686" y="674" width="3.8" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="667" y="684" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="686" r="3.4" />
+    <!-- Einlauf-/Tauchhülse für WP-Vorlauf -->
+    <rect x="688" y="683" width="9.5" height="5.5" fill="#d97706" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="697.5" y="684" width="8.5" height="3.5" fill="#1a1a1a" />
+    <circle cx="692" cy="686" r="1.6" fill="#1a1a1a" />
+
+    <rect x="667" y="698" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="700" r="3.4" />
+    <circle class="port" cx="711" cy="700" r="2.6" />
+
+    <rect x="667" y="730" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="732" r="3.4" />
+
+    <rect x="667" y="766" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="768" r="3.4" />
+    <circle class="port" cx="711" cy="768" r="2.6" />
+
+    <rect x="669" y="792" width="3.8" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="688" cy="794" r="3.4" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 6. PUFFERSPEICHER MIT FRISCHWASSERSTATION (LINKS)         -->
+  <!-- ========================================================= -->
+  <g id="trinkwasser-frischwasserstation">
+    <!-- === VIESSMANN PUFFERSPEICHER === -->
+    <!-- Temperatursensor rechts -->
+    <use href="#sensor-theta" x="234" y="666" />
+    <polyline class="line-thin" points="226.5,666 187,666 180,660" />
+
+    <!-- Gehäuse -->
+    <rect class="housing" x="144" y="609" width="72" height="196" />
+    <rect class="header-bar" x="144" y="609" width="72" height="15" />
+    <text class="logo-text" x="180" y="619.5">VIESSMANN</text>
+
+    <!-- Linke Führungen -->
+    <rect x="147" y="641" width="4.5" height="72" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="146" y="730" width="5.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="147" y="753" width="4.5" height="27" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+
+    <!-- Anschlüsse innen -->
+    <circle class="port" cx="180" cy="638" r="3.4" />
+    <circle class="port" cx="203" cy="638" r="2.6" />
+
+    <rect x="159" y="658" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="660" r="3.4" />
+
+    <rect x="178" y="674" width="3.8" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="159" y="684" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="686" r="3.4" />
+    <!-- Einlauf-/Tauchhülse für WP-Vorlauf -->
+    <rect x="180" y="683" width="9.5" height="5.5" fill="#d97706" stroke="#1a1a1a" stroke-width="0.85" />
+    <rect x="189.5" y="684" width="8.5" height="3.5" fill="#1a1a1a" />
+    <circle cx="184" cy="686" r="1.6" fill="#1a1a1a" />
+
+    <rect x="159" y="698" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="700" r="3.4" />
+    <circle class="port" cx="203" cy="700" r="2.6" />
+
+    <rect x="159" y="730" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="732" r="3.4" />
+
+    <rect x="159" y="766" width="6.5" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="768" r="3.4" />
+    <circle class="port" cx="203" cy="768" r="2.6" />
+
+    <rect x="161" y="792" width="3.8" height="3.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.85" />
+    <circle class="port" cx="180" cy="794" r="3.4" />
+
+    <!-- === FRISCHWASSERSTATION (ANBAU LINKS) === -->
+    <rect class="housing" x="83" y="703" width="61" height="102" />
+
+    <!-- Warmwasser-Abgang (orange) & Zapfstellen oben links -->
+    <path class="line-orange" d="M 124 745 V 714 H 78 V 678 H 116" />
+    <path class="line-orange" d="M 101 678 V 698 M 96 688 H 106" />
+    <path class="line-orange" d="M 116 678 V 698 M 111 688 H 121" />
+    <polygon points="84,678 100,673.5 100,682.5" fill="#000000" />
+
+    <!-- Zwei Temperatursensoren (theta) links neben der Frischwasserstation -->
+    <use href="#sensor-theta" x="54" y="721" />
+    <line class="line-thin" x1="61.5" y1="721" x2="78" y2="721" />
+    <use href="#sensor-theta" x="54" y="743" />
+    <line class="line-thin" x1="61.5" y1="743" x2="124" y2="743" />
+
+    <!-- Primär-Vorlauf (rot) aus dem Speicher in den Plattenwärmetauscher -->
+    <path class="line-red" d="M 144 711 H 116 V 760 H 124" />
+    <!-- Primär-Rücklauf (blau/schwarz) aus dem Wärmetauscher zurück in den Speicher -->
+    <polyline class="line-thin" points="134,745 134,732 160,732" />
+    <!-- Kleines Regel-/Mischventil rechts oben in der Station -->
+    <polygon points="134,728 142,728 138,735" fill="#ffffff" stroke="#1a3b8c" stroke-width="0.9" />
+    <polygon points="134,740 142,740 138,733" fill="#ffffff" stroke="#1a3b8c" stroke-width="0.9" />
+    <polygon points="130,729 130,737 137,733" fill="#ffffff" stroke="#d61c17" stroke-width="0.9" />
+
+    <!-- Plattenwärmetauscher (rechts im Gehäuse) -->
+    <rect x="124" y="746" width="11" height="47" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+    <line class="line-thin" x1="124" y1="793" x2="135" y2="746" />
+    <!-- Rückschlagventil / Pfeil links am Wärmetauscher -->
+    <polygon points="113,777 120,777 116.5,784" fill="#1a1a1a" />
+    <line class="line-thin" x1="113" y1="784" x2="120" y2="784" />
+    <polyline class="line-thin" points="116.5,760 116.5,791 124,791" />
+    <polyline class="line-thin" points="135,791 144,791" />
+
+    <!-- Sekundär-Umwälzpumpe (links in der Frischwasserstation) -->
+    <line class="line-thin" x1="95" y1="756" x2="95" y2="791" />
+    <line class="line-thin" x1="95" y1="791" x2="124" y2="791" />
+    <circle cx="95" cy="777" r="7.5" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+    <polygon points="95,769.5 89,781 101,781" fill="none" stroke="#1a1a1a" stroke-width="0.9" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 7. KALTWASSER-SICHERHEITSGRUPPE (GRÜN, UNTEN LINKS)       -->
+  <!-- ========================================================= -->
+  <g id="kaltwasser-sicherheitsgruppe">
+    <rect class="line-dashed-box" x="95" y="846" width="69" height="47" />
+
+    <!-- Kaltwasser-Zulauf von rechts nach links -> hoch in die Frischwasserstation -->
+    <line class="line-green" x1="184" y1="879" x2="69" y2="879" />
+    <polygon points="168,879 184,874.5 184,883.5" fill="#000000" />
+    <path class="line-green-dashed" d="M 69 879 V 756 H 95" />
+    <circle cx="95" cy="756" r="2.6" fill="#2eb84b" />
+
+    <!-- Absperrventil (rechts im Kasten) -->
+    <polygon points="148,875 154,879 148,883" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+    <polygon points="160,875 154,879 160,883" fill="#ffffff" stroke="#1a1a1a" stroke-width="1" />
+
+    <!-- Rückschlagventil (nach links) -->
+    <polygon points="134,874 124,879 134,884" fill="#1a1a1a" />
+    <line class="line-thin" x1="124" y1="873" x2="124" y2="885" />
+
+    <!-- Manometer (P) -->
+    <line class="line-thin" x1="118" y1="879" x2="118" y2="870" />
+    <circle cx="118" cy="865" r="4.8" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.95" />
+    <text class="small-label" x="118" y="867.3" style="font-weight:bold;">P</text>
+
+    <!-- Sicherheitsventil mit Feder (links im Kasten) -->
+    <line class="line-thin" x1="104" y1="879" x2="104" y2="871" />
+    <polygon points="100,871 108,871 104,864" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.95" />
+    <polyline class="line-thin" points="104,864 104,860 102,858 106,856 102,854 106,852 104,850" />
+    <polyline class="line-thin" points="101,866 98,866 98,873" />
+
+    <!-- Abzweig nach unten zum Ausdehnungsgefäß -->
+    <circle cx="111" cy="879" r="2.5" fill="#2eb84b" />
+    <line class="line-thin" x1="111" y1="879" x2="111" y2="898" />
+    <polygon points="108,885 114,890 108,890 114,885" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.9" />
+
+    <!-- Ausdehnungsgefäß -->
+    <circle cx="111" cy="913" r="15" fill="#ffffff" stroke="#1a1a1a" stroke-width="1.05" />
+    <line class="line-thin" x1="96" y1="911.5" x2="126" y2="911.5" />
+    <line class="line-thin" x1="96" y1="914.5" x2="126" y2="914.5" />
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- 8. VIESSMANN SYSTEM- & CAN-BADGES (UNTEN)                 -->
+  <!-- ========================================================= -->
+  <g id="viessmann-badges">
+    <!-- Badge unten links: Speicher + Frischwasserstation -->
+    <g transform="translate(123, 930)">
+      <rect width="64" height="64" rx="14" fill="#ff3b00" />
+      <!-- Speicher-Icon weiß -->
+      <rect x="13" y="12" width="22" height="32" rx="4.5" fill="none" stroke="#ffffff" stroke-width="2.6" />
+      <line x1="13" y1="36" x2="35" y2="36" stroke="#ffffff" stroke-width="2.2" />
+      <!-- Verbindung & Frischwassermodul rechts -->
+      <line x1="35" y1="20" x2="41" y2="20" stroke="#ffffff" stroke-width="2.4" />
+      <rect x="41" y="12" width="12" height="17" rx="2.5" fill="none" stroke="#ffffff" stroke-width="2.4" />
+      <!-- Wortmarke unten -->
+      <text x="32" y="55" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="6.8px" letter-spacing="0.3px" text-anchor="middle">VIESSMANN</text>
+    </g>
+
+    <!-- Badge unten rechts: CAN / CAN Kaskade -->
+    <g transform="translate(1272, 930)">
+      <rect width="64" height="64" rx="14" fill="#ff3b00" />
+      <!-- Oberes CAN-Feld -->
+      <rect x="10" y="10" width="44" height="14" rx="7" fill="#f5a623" />
+      <text x="32" y="20.5" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.5px" letter-spacing="0.4px" text-anchor="middle">CAN</text>
+      <!-- Unteres CAN-Feld -->
+      <rect x="10" y="30" width="44" height="14" rx="7" fill="#f5a623" />
+      <text x="32" y="40.5" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10.5px" letter-spacing="0.4px" text-anchor="middle">CAN</text>
+      <!-- Wortmarke unten -->
+      <text x="32" y="55" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="6.8px" letter-spacing="0.3px" text-anchor="middle">VIESSMANN</text>
+    </g>
+  </g>
+</svg>
