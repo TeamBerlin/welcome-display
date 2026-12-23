@@ -1,0 +1,13 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M7 41H14V43H5V34H7V41Z" fill="#101314"/>
+<path d="M43 43H34V41H41V34H43V43Z" fill="#101314"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21 35H13V27H21V35ZM15 33H19V29H15V33Z" fill="#101314"/>
+<path d="M30.2002 35H27V31.7998H30.2002V35Z" fill="#101314"/>
+<path d="M35 35H31.7998V31.7998H35V35Z" fill="#101314"/>
+<path d="M30.2002 30.2002H27V27H30.2002V30.2002Z" fill="#101314"/>
+<path d="M35 27V30.2002H31.7998V27H35Z" fill="#101314"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M21 21H13V13H21V21ZM15 19H19V15H15V19Z" fill="#101314"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M35 21H27V13H35V21ZM29 19H33V15H29V19Z" fill="#101314"/>
+<path d="M14 7H7V14H5V5H14V7Z" fill="#101314"/>
+<path d="M43 14H41V7H34V5H43V14Z" fill="#101314"/>
+</svg>
